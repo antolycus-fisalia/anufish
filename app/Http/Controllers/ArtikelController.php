@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ArticleRequest;
 use App\Models\Artikel;
 use App\Services\ArticleHtmlSanitizer;
+use App\Support\UploadPath;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -211,6 +212,10 @@ class ArtikelController extends Controller
      */
     private function cleanupFile(string $path): void
     {
+        if (! UploadPath::isImage($path, 'artikel-images')) {
+            return;
+        }
+
         try {
             $deleted = Storage::disk('public')->delete($path);
 

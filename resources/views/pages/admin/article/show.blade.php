@@ -58,6 +58,17 @@
             </dl>
         </div>
 
+        @if (\App\Support\UploadPath::isImage($article->gambar, 'artikel-images'))
+            <figure data-image-fallback class="overflow-hidden rounded-2xl border border-anufish-border bg-white">
+                <img data-fallback-image data-moderation-image
+                    src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($article->gambar) }}"
+                    alt="{{ $article->judul }}" class="max-h-[480px] w-full object-contain">
+                <figcaption data-fallback-placeholder hidden class="p-4 text-center text-sm text-anufish-muted">
+                    {{ __('article.public.no_image') }}
+                </figcaption>
+            </figure>
+        @endif
+
         {{-- Konten Tersanitasi --}}
         <div class="border-t border-anufish-border pt-6">
             <h3 class="mb-4 text-lg font-semibold text-anufish-navy">

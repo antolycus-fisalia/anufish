@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileRequest;
+use App\Support\UploadPath;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,14 +16,7 @@ class ProfileController extends Controller
     public function show(Request $request): View|JsonResponse
     {
         $user = $request->user();
-        $photoUrl = null;
-        if ($user->profile_photo_path) {
-            $disk = Storage::disk('public');
-            $dimensions = @getimagesize($disk->path($user->profile_photo_path));
-            if ($dimensions && $dimensions[0] >= 32 && $dimensions[1] >= 32) {
-                $photoUrl = $disk->url($user->profile_photo_path);
-            }
-        }
+        $photoUrl = $user->profilePhotoUrl();
 
         if ($request->expectsJson()) {
             return response()->json(['data' => [...$user->toArray(), 'photo_url' => $photoUrl]]);
@@ -61,7 +55,7 @@ class ProfileController extends Controller
             throw $exception;
         }
 
-        if ($newPhotoPath !== null && $oldPhotoPath !== null) {
+        if ($newPhotoPath !== null && UploadPath::isImage($oldPhotoPath, 'profile-photos')) {
             Storage::disk('public')->delete($oldPhotoPath);
         }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ScanHistoryResource;
 use App\Models\RiwayatScan;
 use App\Services\ScanReferenceResolver;
+use App\Support\UploadPath;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -42,6 +43,7 @@ class ScanHistoryController extends Controller
     public function image(Request $request, RiwayatScan $history)
     {
         $this->owned($request, $history);
+        abort_unless(UploadPath::isImage($history->image_path, 'scans'), 404);
         abort_unless(Storage::disk('local')->exists($history->image_path), 404);
 
         return Storage::disk('local')->response($history->image_path, null, [
