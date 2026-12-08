@@ -1,10 +1,11 @@
-
+{{-- # [FRONTEND] Halaman Admin Daftar Moderasi Artikel dengan filter status dan paginasi --}}
 @extends('layouts.authenticated')
 
 @section('title', __('article.admin_moderation.list_title') . ' - Anufish')
 
 @section('page-content')
 <div class="space-y-6">
+    {{-- # Header judul dan deskripsi halaman antrean moderasi artikel --}}
     <header>
         <h1 class="text-3xl font-bold text-anufish-navy">
             {{ __('article.admin_moderation.list_title') }}
@@ -15,6 +16,7 @@
         </p>
     </header>
 
+    {{-- # Panel filter GET berdasarkan status moderasi (Semua / Menunggu / Disetujui / Ditolak) --}}
     <section class="rounded-2xl border border-anufish-border bg-white p-4 sm:p-6">
         <form method="GET"
               action="{{ route('admin.artikel.index') }}"
@@ -57,6 +59,7 @@
         @endif
     </section>
 
+    {{-- # Daftar kartu artikel yang dapat dibuka detailnya untuk ditinjau dan dimoderasi --}}
     <section class="overflow-hidden rounded-2xl border border-anufish-border bg-white">
         @forelse ($articles as $article)
             <article class="flex flex-col gap-4 border-b border-anufish-border/50 p-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:p-6">

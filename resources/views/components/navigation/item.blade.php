@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen satu item tautan menu pada sidebar navigasi (mendukung state aktif & disabled) --}}
 @props(['icon', 'href' => null, 'active' => false])
 <li>
     @if ($href)

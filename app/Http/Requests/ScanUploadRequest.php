@@ -1,16 +1,20 @@
 <?php
 
+# [BACKEND] Form Request validasi unggahan foto scan ikan (JPG/PNG/WebP maks 5 MB) dan operation_id UUID
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
 class ScanUploadRequest extends FormRequest
 {
+    # Hanya pengguna yang login yang boleh mengunggah foto scan ikan
     public function authorize(): bool
     {
         return $this->user() !== null;
     }
 
+    # Validasi ketat ekstensi, MIME type aktual, ukuran maks 5 MB, serta format UUID operation_id opsional
     public function rules(): array
     {
         return [
@@ -27,6 +31,7 @@ class ScanUploadRequest extends FormRequest
         ];
     }
 
+    # Pesan error validasi terlokalisasi untuk unggahan foto scan
     public function messages(): array
     {
         return [

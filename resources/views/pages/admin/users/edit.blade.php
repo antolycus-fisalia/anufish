@@ -1,9 +1,11 @@
+{{-- # [FRONTEND] Halaman Admin Edit Pengguna untuk memperbarui nama dan email akun user --}}
 @extends('layouts.authenticated')
 
 @section('title', __('admin_users.edit_title') . ' - Anufish')
 
 @section('page-content')
     <div class="max-w-2xl">
+        {{-- # Header form edit pengguna dan banner flash status sukses --}}
         <header class="mb-6">
             <h1 class="page-title">{{ __('admin_users.edit_title') }}</h1>
             <p class="mt-2 text-sm leading-6 text-anufish-muted">{{ __('admin_users.edit_description') }}</p>
@@ -13,6 +15,7 @@
             <p role="status" class="mb-6 rounded-lg bg-anufish-pale p-4 text-sm text-anufish-navy">{{ session('success') }}</p>
         @endif
 
+        {{-- # Form PUT pembaruan nama & email pengguna oleh admin dengan indikator state submitting --}}
         <form action="{{ route('admin.users.update', $user) }}" method="POST" class="profile-panel space-y-5" data-submit-form="submitting">
             @csrf
             @method('PUT')

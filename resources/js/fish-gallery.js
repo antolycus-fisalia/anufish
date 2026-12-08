@@ -1,8 +1,13 @@
+// # [FRONTEND] Komponen galeri thumbnail foto spesies ikan dengan navigasi keyboard & muat foto bertahap
+
 import { initFishPhotoViewer } from './fish-photo-viewer';
 
+// # Inisialisasi galeri thumbnail, tombol prev/next, pemuatan foto tambahan (cursor), dan lightbox viewer
 export function initFishGallery(root, onSelect) {
     const gallery = root.querySelector('[data-fish-gallery]');
     if (!gallery) return { addPhotos() {} };
+
+    // # Ambil konfigurasi awal galeri, referensi tombol DOM, dan state cursor paginasi
     const config = JSON.parse(gallery.dataset.fishGallery);
     const photos = [...config.photos];
     const thumbnails = gallery.querySelector('[data-gallery-thumbnails]');
@@ -14,8 +19,11 @@ export function initFishGallery(root, onSelect) {
     let exhausted = false;
     let loading = false;
     let failed = false;
+
+    // # Hubungkan modal lightbox layar penuh dengan state galeri
     const viewer = initFishPhotoViewer(gallery, () => ({ photos, selected }), select);
 
+    // # Perbarui counter foto, status tombol prev/next, indikator aria-pressed, dan status muat lebih banyak
     function render() {
         gallery.querySelector('[data-gallery-count]').textContent = photos.length ? `${selected + 1} / ${photos.length}` : '';
         gallery.querySelector('[data-gallery-navigation]').hidden = photos.length < 2;
@@ -34,6 +42,7 @@ export function initFishGallery(root, onSelect) {
         viewer.update();
     }
 
+    // # Pilih foto pada indeks tertentu, kirim ke callback onSelect, dan geser scroll thumbnail agar terlihat
     function select(index) {
         if (index < 0 || index >= photos.length) return;
         selected = index;
@@ -45,6 +54,7 @@ export function initFishGallery(root, onSelect) {
         }
     }
 
+    // # Tambahkan foto baru ke daftar tanpa duplikasi source_url lalu bangun tombol thumbnail-nya di DOM
     function addPhotos(incoming) {
         const hadPhotos = photos.length > 0;
         incoming.forEach((photo) => {
@@ -75,6 +85,7 @@ export function initFishGallery(root, onSelect) {
         render();
     }
 
+    // # Pasang event klik thumbnail, sembunyikan thumbnail rusak, serta navigasi tombol & panah keyboard
     thumbnails.addEventListener('click', (event) => {
         const button = event.target.closest('[data-gallery-index]');
         if (button) select(Number(button.dataset.galleryIndex));
@@ -92,6 +103,8 @@ export function initFishGallery(root, onSelect) {
         const current = thumbnails.querySelector(`[data-gallery-index="${selected}"]`);
         current?.focus({ preventScroll: true });
     });
+
+    // # Muat batch foto observasi berikutnya dari endpoint /fish/taxa/{id}/photos memakai cursor `before`
     more.addEventListener('click', async () => {
         if (loading || exhausted) return;
         loading = true;
@@ -117,6 +130,7 @@ export function initFishGallery(root, onSelect) {
             }
         }
     });
+
     render();
     return { addPhotos };
 }

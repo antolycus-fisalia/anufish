@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen Alpine.js panel utama Scan Ikan: tombol kamera/upload, live video, preview, & panel hasil --}}
 <section
     class="scan-panel"
     x-data="scanUpload"

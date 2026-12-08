@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen item daftar satu nama umum/daerah ikan beserta label bahasanya --}}
 @props(['name'])
 <li class="min-w-0 rounded-lg bg-anufish-pale p-3">
     <span class="text-xs text-anufish-muted">{{ $name['language_label'] }}</span>

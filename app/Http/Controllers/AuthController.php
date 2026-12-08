@@ -1,5 +1,7 @@
 <?php
 
+# [BACKEND] Controller autentikasi web (registrasi, login berbasis session, dan logout)
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
@@ -11,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    # Daftarkan akun pengguna baru dengan role bawaan `user` dan status `aktif`
     public function register(RegisterRequest $request): RedirectResponse
     {
         $data = $request->validated();
@@ -29,11 +32,12 @@ class AuthController extends Controller
             ->with('success', __('Registrasi berhasil. Silakan login.'));
     }
 
+    # Verifikasi kredensial dan status aktif user, buat session login, lalu arahkan sesuai role
     public function login(LoginRequest $request): RedirectResponse
     {
         $credentials = $request->validated();
 
-        // Verifikasi email + password tanpa membuat session terlebih dahulu.
+        # Verifikasi kecocokan email dan password tanpa membuat session terlebih dahulu
         if (! Auth::validate($credentials)) {
             return back()
                 ->withErrors([
@@ -42,6 +46,7 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
+        # Pastikan akun masih ada dan berstatus aktif (tidak diblokir admin)
         $user = User::where('email', $credentials['email'])->first();
 
         if (! $user || ! $user->isActive()) {
@@ -52,11 +57,11 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
+        # Masuk ke sesi autentikasi dan regenerasi ID session untuk mencegah session fixation
         Auth::login($user);
-
-        // Mencegah session fixation.
         $request->session()->regenerate();
 
+        # Arahkan admin ke dashboard admin, sedangkan pengguna biasa ke beranda
         if ($user->isAdmin()) {
             return redirect()->route('admin.dashboard');
         }
@@ -64,6 +69,7 @@ class AuthController extends Controller
         return redirect()->route('homepage');
     }
 
+    # Akhiri sesi login web, hanguskan session lama, dan buat ulang token CSRF
     public function logout(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();

@@ -1,9 +1,11 @@
+{{-- # [FRONTEND] Halaman daftar Riwayat Scan milik pengguna beserta paginasi dan tampilan keadaan kosong --}}
 @extends('layouts.authenticated')
 
 @section('title', __('Riwayat Scan - Anufish'))
 
 @section('page-content')
     <div class="scan-history-page">
+        {{-- # Header halaman riwayat scan beserta tombol pintas "Scan Ikan Baru" --}}
         <header class="scan-history-header">
             <div>
                 <h1 class="page-title">
@@ -23,8 +25,10 @@
             </a>
         </header>
 
+        {{-- # Panel daftar kartu riwayat scan (atau tampilan kosong bila pengguna belum pernah melakukan scan) --}}
         <section class="scan-history-panel">
             @if ($histories->isNotEmpty())
+                {{-- # Daftar kartu riwayat berisi foto privat, waktu WIB, nama ilmiah, status pilihan, & link detail --}}
                 <div class="scan-history-list">
                     @foreach ($histories as $history)
                         <article class="scan-history-card">
@@ -40,6 +44,7 @@
                 </div>
                 {{ $histories->links() }}
             @else
+            {{-- # Tampilan kosong jika belum ada riwayat scan tersimpan --}}
             <div class="scan-history-empty">
                 <x-navigation.icon name="history" />
 

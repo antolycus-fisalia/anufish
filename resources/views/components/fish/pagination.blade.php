@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen tombol paginasi Sebelumnya/Berikutnya untuk halaman hasil pencarian ikan --}}
 @props(['pagination', 'query'])
 
 @if ($pagination['current_page'] > 1 || $pagination['has_more'])

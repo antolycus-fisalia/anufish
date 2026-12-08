@@ -1,16 +1,24 @@
+// # [FRONTEND] Pengelolaan halaman detail spesies ikan: muat extras asinkron (deskripsi/foto) dan galeri
+
 import { initFishGallery } from './fish-gallery';
 
+// # Inisialisasi state detail spesies, hubungkan galeri foto, dan ambil data tambahan dari backend
 export function initFishDetails() {
     document.querySelectorAll('[data-fish-detail]').forEach((root) => {
+        // # Baca konfigurasi awal dari atribut data-fish-detail dan inisialisasi state UI
         const state = { ...JSON.parse(root.dataset.fishDetail), loading: false, error: false, failed: false, photoError: false, descriptionError: false };
         const photo = root.querySelector('[data-detail-image]');
         state.imageLoading = Boolean(state.image) && !photo.complete;
+
+        // # Hubungkan komponen galeri agar pemilihan thumbnail mengganti foto utama detail
         const gallery = initFishGallery(root, (image) => {
             state.image = image;
             state.failed = false;
             state.photoError = false;
             render();
         });
+
+        // # Sinkronkan seluruh elemen status UI (foto, placeholder, kredit, lisensi, deskripsi, dan tombol retry)
         function render() {
             if (state.image && photo.getAttribute('src') !== state.image.url) {
                 state.imageLoading = true;
@@ -42,6 +50,8 @@ export function initFishDetails() {
             description.textContent = state.description;
             description.lang = state.descriptionLanguage;
         }
+
+        // # Fetch data tambahan (/fish/taxa/{id}/extras) untuk melengkapi foto berlisensi atau deskripsi fallback
         async function loadExtras() {
             if (state.loading) return;
             state.loading = true;
@@ -68,6 +78,8 @@ export function initFishDetails() {
             }
             finally { state.loading = false; render(); }
         }
+
+        // # Pasang event load/error foto utama dan tombol coba ulang (retry)
         photo.addEventListener('load', () => { state.imageLoading = false; state.failed = false; render(); });
         photo.addEventListener('error', () => { state.imageLoading = false; state.failed = true; render(); });
         if (photo.getAttribute('src') && photo.complete && !photo.naturalWidth) state.failed = true;
@@ -79,6 +91,8 @@ export function initFishDetails() {
                 render();
             } else loadExtras();
         }));
+
+        // # Render tampilan awal lalu otomatis panggil loadExtras bila ditandai `needsExtras`
         render();
         if (state.needsExtras) loadExtras();
     });

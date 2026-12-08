@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen input form reusable (label, atribut ARIA error, nilai lama, & pesan validasi) --}}
 @props([
     'label',
     'name',

@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen modal <dialog> lightbox penampil foto spesies ikan resolusi penuh --}}
 @props(['fish'])
 <dialog id="fish-photo-viewer" data-photo-viewer class="fish-photo-viewer" aria-labelledby="photo-viewer-title">
     <div class="fish-photo-viewer-panel">

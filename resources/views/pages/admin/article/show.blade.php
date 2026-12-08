@@ -1,11 +1,11 @@
-
+{{-- # [FRONTEND] Halaman Admin Detail & Moderasi Artikel (tinjau konten, approve, reject, dan dialog hapus) --}}
 @extends('layouts.authenticated')
 
 @section('title', __('article.admin_moderation.detail_title') . ' - Anufish')
 
 @section('page-content')
 <div class="space-y-6">
-    {{-- Header --}}
+    {{-- # Header tautan kembali ke daftar antrean dan judul halaman --}}
     <header>
         <a href="{{ $listUrl }}"
            class="inline-flex min-h-11 items-center text-sm font-semibold text-anufish-teal hover:underline focus-visible:outline-2 focus-visible:outline-anufish-teal">
@@ -17,7 +17,7 @@
         </h1>
     </header>
 
-    {{-- Detail Artikel --}}
+    {{-- # Kartu detail artikel lengkap: status, judul, metadata penulis, gambar, dan isi tersanitasi --}}
     <article class="space-y-6 rounded-2xl border border-anufish-border bg-white p-4 sm:p-6">
         <div class="space-y-3">
             <span class="inline-block rounded-full bg-anufish-pale px-3 py-1 text-sm font-medium text-anufish-navy">
@@ -79,7 +79,7 @@
         </div>
     </article>
 
-    {{-- Aksi Moderasi --}}
+    {{-- # Panel aksi moderasi (terhubung ke admin-article-moderation.js dengan moderation_revision) --}}
     <section
         data-moderation-panel
         data-error="{{ __('article.admin_moderation.request_failed') }}"
@@ -193,6 +193,7 @@
 
         </div>
 
+        {{-- # Modal dialog konfirmasi sebelum menjalankan aksi hapus artikel --}}
         <dialog data-moderation-delete-dialog aria-labelledby="moderation-delete-title"
             class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-anufish-border bg-white p-6 backdrop:bg-anufish-navy/40">
             <form method="dialog" class="space-y-4">

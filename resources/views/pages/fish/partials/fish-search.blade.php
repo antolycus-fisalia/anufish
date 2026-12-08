@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Partial hasil pencarian spesies ikan: form cari, skeleton loading, state error/empty/idle, & grid kartu --}}
 @php
     $fishes = $fishes ?? [];
     $error = $error ?? null;
@@ -7,10 +8,12 @@
 @endphp
 
 <div data-search-scope>
+    {{-- # Komponen form input pencarian dan skeleton animasi saat request sedang memuat --}}
     <x-fish.search-form :query="$query" />
 
     <x-fish.loading-skeleton />
 
+    {{-- # Konten utama hasil pencarian (error, daftar kartu spesies, hasil kosong, atau prompt awal) --}}
     <div data-form-state="idle">
        @if ($error)
         <x-ui.state
@@ -41,6 +44,7 @@
                 @endif
             </div>
 
+            {{-- # Grid responsif kartu spesies ikan hasil pencarian iNaturalist --}}
             <div class="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($fishes as $fish)
                     <x-fish.fish-card :fish="$fish" />
@@ -68,6 +72,7 @@
          />
         @endif
 
+        {{-- # Navigasi paginasi hasil pencarian bila tersedia halaman tambahan --}}
         @if ($pagination)
             <x-fish.pagination :pagination="$pagination" :query="$query" />
         @endif

@@ -1,3 +1,5 @@
+// # [FRONTEND] Pengelolaan halaman Artikel Saya: fetch daftar artikel berpaginasi, render kartu, dan hapus via modal
+
 export function initArticleList() {
     const root = document.querySelector('[data-article-list]');
 
@@ -5,6 +7,7 @@ export function initArticleList() {
         return;
     }
 
+    // # Ambil seluruh referensi elemen DOM status (loading/error/empty/ready), daftar, dan paginasi
     const loading = root.querySelector('[data-article-loading]');
     const errorState = root.querySelector('[data-article-error]');
     const errorMessage = root.querySelector('[data-article-error-message]');
@@ -20,6 +23,7 @@ export function initArticleList() {
     const lastPageElement = root.querySelector('[data-article-last-page]');
     const retryButton = root.querySelector('[data-article-retry]');
 
+    // # State paginasi, status request aktif, dan modal konfirmasi hapus
     let currentPage = 1;
     let lastPage = 1;
     let requestedPage = 1;
@@ -31,6 +35,7 @@ export function initArticleList() {
         .querySelector('meta[name="csrf-token"]')
         ?.getAttribute('content');
 
+    // # Helper pergantian tampilan state UI (loading, error, kosong, atau daftar siap)
     function hideStates() {
         loading.hidden = true;
         errorState.hidden = true;
@@ -55,6 +60,7 @@ export function initArticleList() {
         emptyState.hidden = false;
     }
 
+    // # Petakan kode status moderasi (menunggu/disetujui/ditolak) ke label bahasa aktif
     function statusLabel(status) {
         switch (status) {
             case 'menunggu':
@@ -71,6 +77,7 @@ export function initArticleList() {
         }
     }
 
+    // # Format tanggal ISO artikel sesuai locale aktif (id-ID atau en-US)
     function formatDate(value) {
         if (!value) {
             return '-';
@@ -93,6 +100,7 @@ export function initArticleList() {
         }).format(date);
     }
 
+    // # Perbarui angka halaman dan status disable tombol paginasi
     function updatePagination() {
         currentPageElement.textContent = currentPage;
         lastPageElement.textContent = lastPage;
@@ -103,6 +111,7 @@ export function initArticleList() {
         pagination.hidden = lastPage <= 1;
     }
 
+    // # Kloning <template> kartu artikel dan isi judul, kategori, tanggal, status, serta tombol edit/hapus
     function renderArticle(article) {
         const fragment = template.content.cloneNode(true);
 
@@ -139,6 +148,7 @@ export function initArticleList() {
         return fragment;
     }
 
+    // # Render ulang seluruh daftar kartu artikel ke dalam container DOM
     function renderArticles(articles) {
         items.replaceChildren();
 
@@ -147,6 +157,7 @@ export function initArticleList() {
         });
     }
 
+    // # Ambil daftar artikel milik pengguna dari endpoint backend (/artikel?page=N) secara asinkron
     async function loadArticles(page = 1) {
         if (loadingRequest || page < 1) {
             return;
@@ -182,6 +193,7 @@ export function initArticleList() {
             currentPage = Number(payload.current_page) || 1;
             lastPage = Number(payload.last_page) || 1;
 
+            // # Jika halaman > 1 menjadi kosong setelah hapus, mundur otomatis ke halaman sebelumnya
             if (payload.data.length === 0) {
                 if (currentPage > 1) {
                     loadingRequest = false;
@@ -211,6 +223,7 @@ export function initArticleList() {
         }
     }
 
+    // # Tampilkan dialog konfirmasi lalu kirim request DELETE /artikel/{id} dan muat ulang daftar
     async function deleteArticle(articleId, button) {
         if (deletingId !== null || deleteDialog.open) {
             return;
@@ -264,6 +277,7 @@ export function initArticleList() {
         }
     }
 
+    // # Pasang event klik paginasi, tombol coba lagi, dan langsung muat halaman pertama
     previousButton.addEventListener('click', () => {
         loadArticles(currentPage - 1);
     });

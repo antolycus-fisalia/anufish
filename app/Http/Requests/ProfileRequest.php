@@ -1,5 +1,7 @@
 <?php
 
+# [BACKEND] Form Request validasi pembaruan nama, email unik, dan foto profil pengguna
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -7,11 +9,13 @@ use Illuminate\Validation\Rule;
 
 class ProfileRequest extends FormRequest
 {
+    # Hanya pengguna yang sedang login yang boleh memperbarui profilnya sendiri
     public function authorize(): bool
     {
         return $this->user() !== null;
     }
 
+    # Validasi nama, email unik (abaikan milik sendiri), dan foto profil (JPG/PNG/WebP, maks 5 MB, min 32x32px)
     public function rules(): array
     {
         return [
@@ -39,6 +43,7 @@ class ProfileRequest extends FormRequest
         ];
     }
 
+    # Pesan error validasi terlokalisasi untuk setiap aturan field profil
     public function messages(): array
     {
         return [

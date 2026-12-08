@@ -1,4 +1,7 @@
+/* # [FRONTEND] Styling halaman daftar dan detail riwayat scan ikan beserta state kosong */
+
 @layer components {
+    /* # Daftar kartu riwayat scan, bingkai foto 4:3, dan detail daftar kandidat */
     .scan-history-list { @apply grid gap-6; }
     .scan-history-card { @apply grid gap-4 border-b border-anufish-border pb-6 sm:grid-cols-[160px_minmax(0,1fr)]; }
     .scan-history-photo { @apply flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-anufish-pale; }
@@ -9,6 +12,7 @@
     .scan-history-detail { @apply grid gap-6 md:grid-cols-2; }
     .scan-history-candidates { @apply my-4 space-y-4; }
     .scan-history-candidates h3 { @apply break-words font-semibold italic text-anufish-navy; }
+    /* # Struktur halaman, header tombol aksi, panel putih, dan tampilan riwayat kosong */
     .scan-history-page {
         @apply space-y-6;
     }

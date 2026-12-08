@@ -1,9 +1,11 @@
+{{-- # [FRONTEND] Halaman Registrasi akun baru Anufish dengan validasi nama, email, & konfirmasi password --}}
 @extends('layouts.guest')
 
 @section('title', __('Registrasi - Anufish'))
 
 @section('page-content')
     <x-auth.card :title="__('Mulai perjalananmu')" :description="__('Daftar untuk mulai menggunakan Anufish.')">
+        {{-- # Form pendaftaran akun POST ke register.store dengan state tombol submitting --}}
         <form action="{{ route('register.store') }}" method="POST" class="space-y-4" data-submit-form="submitting"
             >
             @csrf
@@ -33,6 +35,7 @@
             </x-ui.button>
         </form>
 
+        {{-- # Tautan balik ke halaman login bagi pengguna yang sudah memiliki akun --}}
         <p class="mt-4 flex flex-wrap items-center gap-2 text-sm text-anufish-muted">
             {{ __('Sudah punya akun?') }}
             <a href="{{ route('login') }}"

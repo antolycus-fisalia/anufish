@@ -1,5 +1,7 @@
 <?php
 
+# [BACKEND] Controller CRUD artikel milik pengguna (daftar, buat, lihat, ubah, dan hapus artikel)
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ArticleRequest;
@@ -16,6 +18,7 @@ use Throwable;
 
 class ArtikelController extends Controller
 {
+    # Ambil daftar artikel milik pengguna yang login dengan paginasi 10 item per halaman
     public function index(Request $request): JsonResponse
     {
         Gate::authorize('viewAny', Artikel::class);
@@ -28,8 +31,10 @@ class ArtikelController extends Controller
         return response()->json($artikel);
     }
 
+    # Buat artikel baru: sanitasi HTML, unggah gambar opsional, lalu simpan dengan status menunggu moderasi
     public function store(ArticleRequest $request): JsonResponse
     {
+        # Ambil field tervalidasi lalu bersihkan isi HTML agar bebas tag berbahaya (XSS)
         $data = $request->safe()->only([
             'judul',
             'kategori',
@@ -39,6 +44,7 @@ class ArtikelController extends Controller
         $sanitizer = app(ArticleHtmlSanitizer::class);
         $data['isi'] = $sanitizer->sanitize($data['isi']);
 
+        # Tolak artikel jika setelah sanitasi tidak tersisa teks nyata
         if (! $sanitizer->hasText($data['isi'])) {
             throw ValidationException::withMessages([
                 'isi' => __('article.validation.content_required'),
@@ -48,6 +54,7 @@ class ArtikelController extends Controller
         $path = null;
 
         try {
+            # Simpan file gambar artikel ke disk public jika disertakan pengguna
             if ($request->hasFile('gambar')) {
                 $path = $request->file('gambar')
                     ->store('artikel-images', 'public');
@@ -61,6 +68,7 @@ class ArtikelController extends Controller
                 $data['gambar'] = $path;
             }
 
+            # Simpan record artikel dalam transaksi DB dengan pemilik saat ini dan status awal menunggu
             $artikel = new Artikel($data);
             $artikel->user_id = $request->user()->id;
             $artikel->status = 'menunggu';
@@ -75,6 +83,7 @@ class ArtikelController extends Controller
                 'data' => $artikel,
             ], 201);
         } catch (Throwable $e) {
+            # Hapus gambar yang terlanjur terunggah jika penyimpanan ke DB gagal
             report($e);
 
             if ($path) {
@@ -87,6 +96,7 @@ class ArtikelController extends Controller
         }
     }
 
+    # Ambil detail satu artikel sesuai policy; tampilkan moderation_revision khusus bagi moderator/admin
     public function show(
         Request $request,
         Artikel $artikel
@@ -102,10 +112,12 @@ class ArtikelController extends Controller
         ]);
     }
 
+    # Perbarui artikel pengguna: sanitasi ulang, reset status ke menunggu, naikkan revisi, dan ganti gambar
     public function update(
         ArticleRequest $request,
         Artikel $artikel
     ): JsonResponse {
+        # Otorisasi kepemilikan & validasi isi setelah sanitasi HTML
         Gate::authorize('update', $artikel);
 
         $data = $request->safe()->only([
@@ -126,6 +138,7 @@ class ArtikelController extends Controller
         $newPath = null;
 
         try {
+            # Unggah gambar baru terlebih dahulu sebelum mengubah baris di database
             if ($request->hasFile('gambar')) {
                 $newPath = $request->file('gambar')
                     ->store('artikel-images', 'public');
@@ -139,6 +152,7 @@ class ArtikelController extends Controller
                 $data['gambar'] = $newPath;
             }
 
+            # Kunci baris artikel (lockForUpdate), reset status ke menunggu, dan naikkan moderation_revision
             $oldPath = DB::transaction(function () use ($artikel, $data) {
                 $locked = Artikel::query()->lockForUpdate()->findOrFail($artikel->getKey());
                 $oldPath = $locked->gambar;
@@ -153,6 +167,7 @@ class ArtikelController extends Controller
                 return $oldPath;
             });
         } catch (Throwable $e) {
+            # Hapus gambar baru jika transaksi update gagal agar tidak meninggalkan file yatim
             report($e);
 
             if ($newPath) {
@@ -164,7 +179,7 @@ class ArtikelController extends Controller
             ], 500);
         }
 
-        // Gambar lama dihapus setelah database berhasil diperbarui.
+        # Hapus file gambar lama setelah transaksi database dipastikan berhasil commit
         if ($newPath && $oldPath && $newPath !== $oldPath) {
             $this->cleanupFile($oldPath);
         }
@@ -175,6 +190,7 @@ class ArtikelController extends Controller
         ]);
     }
 
+    # Hapus (soft delete) artikel milik pengguna beserta pembersihan file gambar terkait
     public function destroy(
         Request $request,
         Artikel $artikel
@@ -183,6 +199,7 @@ class ArtikelController extends Controller
 
         $path = $artikel->gambar;
 
+        # Jalankan penghapusan record artikel di dalam transaksi database
         try {
             DB::transaction(function () use ($artikel) {
                 if (! $artikel->delete()) {
@@ -197,7 +214,7 @@ class ArtikelController extends Controller
             ], 500);
         }
 
-        // Hapus gambar setelah record berhasil dihapus.
+        # Hapus file gambar fisik setelah record berhasil dihapus dari database
         if ($path) {
             $this->cleanupFile($path);
         }
@@ -207,11 +224,10 @@ class ArtikelController extends Controller
         ]);
     }
 
-    /**
-     * Cleanup file tanpa menutupi exception utama.
-     */
+    # Hapus file gambar dari disk public secara aman tanpa menutupi exception utama
     private function cleanupFile(string $path): void
     {
+        # Pastikan path benar-benar berada di dalam direktori artikel-images
         if (! UploadPath::isImage($path, 'artikel-images')) {
             return;
         }

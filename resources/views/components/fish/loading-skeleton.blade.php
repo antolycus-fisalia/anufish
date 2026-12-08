@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen skeleton loading 6 kartu beranimasi pulse saat pencarian spesies ikan berjalan --}}
 <div
     hidden
     data-form-state="loading"

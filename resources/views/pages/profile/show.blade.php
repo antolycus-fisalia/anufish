@@ -1,9 +1,11 @@
+{{-- # [FRONTEND] Halaman Profil Saya untuk melihat ringkasan akun, mengubah foto profil, nama, dan email --}}
 @extends('layouts.authenticated')
 
 @section('title', __('Profil - Anufish'))
 
 @section('page-content')
     <div data-profile-page>
+        {{-- # Header judul halaman profil dan banner flash pesan sukses --}}
         <header class="mb-6">
             <h1 class="page-title">{{ __('Profil Saya') }}</h1>
             <p class="mt-2 text-sm leading-[22px] text-anufish-muted">{{ __('Informasi pribadi dan pengaturan akun.') }}</p>
@@ -16,11 +18,13 @@
             </div>
         @endif
 
+        {{-- # Form PUT pembaruan profil dan unggah foto (preview instan dikelola oleh ui.js) --}}
         <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="profile-grid"
             data-profile-form data-submit-form="submitting">
             @csrf
             @method('PUT')
 
+            {{-- # Panel kiri: avatar foto/inisial, preview foto baru, status akun, dan input file foto profil --}}
             <section class="profile-panel space-y-4" aria-label="{{ __('Ringkasan profil') }}">
                 <div class="size-20 overflow-hidden rounded-2xl bg-anufish-teal">
                     <img hidden data-profile-preview alt="{{ __('Preview foto profil') }}" class="size-full object-cover">
@@ -53,6 +57,7 @@
                 </div>
             </section>
 
+            {{-- # Panel kanan: form edit nama lengkap, alamat email, dan tombol simpan perubahan --}}
             <section class="profile-panel space-y-5" aria-labelledby="profile-information">
                 <h2 id="profile-information" class="text-2xl font-semibold leading-8 text-anufish-navy">
                     {{ __('Informasi pribadi') }}</h2>

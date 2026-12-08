@@ -1,4 +1,7 @@
+/* # [FRONTEND] Styling panel notifikasi status moderasi artikel (header, badge unread, item, & chip aksi) */
+
 @layer components {
+    /* # Panel notifikasi, header judul, dan badge jumlah belum dibaca */
     .notification-panel {
         @apply rounded-2xl border border-anufish-border bg-white p-4 sm:p-6;
     }
@@ -20,6 +23,7 @@
             text-xs font-semibold text-white;
     }
 
+    /* # Daftar item notifikasi dan aksen garis kiri untuk notifikasi belum dibaca */
     .notification-list {
         @apply mt-4 divide-y divide-anufish-border;
     }
@@ -44,6 +48,7 @@
         @apply mt-1 flex flex-wrap items-center gap-2 text-sm text-anufish-muted;
     }
 
+    /* # Chip warna status aksi moderasi (approve/reject/delete) dan tombol/tautan aksi */
     .notification-chip {
         @apply inline-flex min-h-8 items-center rounded-full px-3 py-1 text-xs font-semibold;
     }

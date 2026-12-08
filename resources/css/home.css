@@ -1,4 +1,7 @@
+/* # [FRONTEND] Styling halaman beranda (hero banner, kartu shortcut fitur, sorotan artikel, & kartu ikan) */
+
 @layer components {
+    /* # Tata letak utama dan hero section halaman beranda */
     .home-content { @apply space-y-6; }
     .home-introduction { @apply mt-5 text-base leading-6 text-anufish-muted; }
     .home-hero { @apply grid items-center gap-8 rounded-2xl border border-anufish-border bg-anufish-pale p-6 xl:grid-cols-[minmax(0,1fr)_416px] xl:p-8; }
@@ -13,10 +16,12 @@
     .home-hero-media figcaption { @apply text-xs leading-[18px] text-anufish-navy; }
     .home-photo-credit { @apply block text-anufish-muted; }
     .home-photo-credit a { @apply underline underline-offset-2; }
+    /* # Grid 3 kartu shortcut fitur utama (Scan, Jelajahi Ikan, Artikel) */
     .home-shortcuts { @apply grid gap-4 md:grid-cols-3; }
     .home-shortcut { @apply flex min-w-0 flex-col items-start gap-4 rounded-2xl border border-anufish-border bg-white p-6 text-anufish-navy; }
     .home-shortcut h2 { @apply text-lg font-semibold leading-[26px]; }
     .home-shortcut p { @apply flex-1 text-base leading-6 text-anufish-muted; }
+    /* # Seksi bacaan artikel terbaru dan tampilan keadaan kosong */
     .home-section-heading { @apply mb-4 flex items-center justify-between gap-4; }
     .home-section-heading h2 { @apply text-2xl font-semibold leading-8 text-anufish-navy; }
     .home-reading-empty { @apply flex flex-col items-start gap-4 rounded-2xl border border-anufish-border bg-white p-6 sm:flex-row; }
@@ -24,6 +29,7 @@
     .home-reading-empty h3 { @apply text-lg font-semibold leading-[26px] text-anufish-navy; }
     .home-reading-empty p { @apply mt-2 max-w-2xl text-base leading-6 text-anufish-muted; }
     .home-reading-empty .home-text-link { @apply mt-3; }
+    /* # Media foto, placeholder fallback, dan kredit pada kartu spesies ikan */
     .fish-card-media { @apply relative mb-5 overflow-hidden rounded-lg bg-anufish-pale; aspect-ratio: 16 / 10; }
     .fish-card-media img { @apply h-full w-full object-contain; }
     .fish-card-placeholder { @apply absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm text-anufish-muted; }

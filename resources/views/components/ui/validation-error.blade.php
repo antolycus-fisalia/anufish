@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen penampil pesan error validasi Laravel per nama field dengan role="alert" --}}
 @props([
     'name',
     'id' => null,

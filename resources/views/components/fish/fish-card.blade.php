@@ -1,5 +1,7 @@
+{{-- # [FRONTEND] Komponen kartu satu spesies ikan pada hasil pencarian (foto + fallback, nama, kredit, & link detail) --}}
 @props(['fish'])
 
+{{-- # Tentukan nama tampilan utama spesies dengan fallback berurutan: common -> canonical -> scientific --}}
 @php
     $names = $fish['vernacular_names'] ?? [];
     $displayName =

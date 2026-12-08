@@ -1,13 +1,16 @@
+{{-- # [FRONTEND] Halaman Beranda (homepage) setelah login: hero scan, pintasan fitur, & sorotan artikel --}}
 @extends('layouts.authenticated')
 @section('title', __('Beranda - Anufish'))
 
 @section('page-content')
     <div class="home-content">
+        {{-- # Header judul dan deskripsi singkat beranda --}}
         <header>
             <h1 class="page-title">{{ __('Beranda') }}</h1>
             <p class="home-introduction">{{ __('Temukan ikan, kenali cirinya, dan pahami habitatnya.') }}</p>
         </header>
 
+        {{-- # Seksi hero utama: ajakan mulai scan ikan AI, link jelajah ikan, dan ilustrasi ikan badut --}}
         <section class="home-hero" aria-labelledby="hero-title">
             <div class="home-hero-copy">
                 <p class="home-eyebrow">{{ __('Eksplorasi bersama ANUFISH') }}</p>
@@ -35,12 +38,14 @@
             </figure>
         </section>
 
+        {{-- # Grid 3 kartu pintasan cepat: Jelajahi Ikan, Riwayat Scan, dan Artikel Komunitas --}}
         <section class="home-shortcuts" aria-label="{{ __('Pintasan eksplorasi') }}">
             <x-home.shortcut icon="fish" :title="__('Cari informasi ikan')" :description="__('Nama, taksonomi, dan sumber spesies.')" :href="route('fish.index')" />
             <x-home.shortcut icon="history" :title="__('Lanjutkan pengamatan')" :description="__('Buka kembali hasil scan milikmu.')" :href="route('scan.history.index')" />
             <x-home.shortcut icon="article" :title="__('Baca dan bagikan')" :description="__('Belajar dari tulisan komunitas.')" :href="route('artikel-publik.index')" />
         </section>
 
+        {{-- # Seksi sorotan artikel komunitas terbaru yang sudah disetujui (atau fallback bila kosong) --}}
         <section aria-labelledby="home-reading-title" class="home-reading">
             <header class="home-section-heading">
                 <h2 id="home-reading-title">{{ __('Bacaan untukmu') }}</h2>

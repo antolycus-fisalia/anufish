@@ -1,15 +1,18 @@
+{{-- # [FRONTEND] Halaman Dashboard Admin: ringkasan antrean moderasi artikel & statistik pengguna --}}
 @extends('layouts.authenticated')
 
 @section('title', __('Dashboard Admin') . ' - Anufish')
 
 @section('page-content')
     <div class="space-y-6">
+        {{-- # Header judul dan deskripsi dashboard admin --}}
         <header>
             <h1 class="page-title">{{ __('Dashboard Admin') }}</h1>
             <p class="mt-2 max-w-xl text-anufish-muted">{{ __('admin_dashboard.description') }}</p>
         </header>
 
         <div class="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            {{-- # Kartu kiri: statistik jumlah artikel per status moderasi dan 3 artikel pending terbaru --}}
             <section aria-labelledby="admin-moderation-heading" class="min-w-0 overflow-hidden rounded-2xl border border-anufish-border bg-white">
                 <div class="space-y-5 border-b border-anufish-border/60 bg-anufish-pale p-4 sm:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-4">
@@ -67,6 +70,7 @@
                 </div>
             </section>
 
+            {{-- # Kartu kanan: total pengguna terdaftar, akun aktif, akun diblokir, & pintasan manajemen user --}}
             <section aria-labelledby="admin-users-heading" class="flex min-w-0 flex-col gap-5 rounded-2xl border border-anufish-border bg-white p-4 sm:p-6">
                 <div class="flex items-center gap-3">
                     <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-anufish-pale text-anufish-teal">

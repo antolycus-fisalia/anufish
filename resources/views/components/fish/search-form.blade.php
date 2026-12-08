@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen form pencarian GET spesies ikan (terhubung ke fish.index dan state loading ui.js) --}}
 @props([
     'query' => null,
 ])

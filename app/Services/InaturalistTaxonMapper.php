@@ -1,21 +1,26 @@
 <?php
 
+# [BACKEND] Mapper konversi respons mentah JSON iNaturalist menjadi data spesies ikan, taksonomi, & foto berlisensi
+
 namespace App\Services;
 
 class InaturalistTaxonMapper
 {
-    // Sarcopterygii alone also includes tetrapods: use lungfish/coelacanth orders.
+    # Daftar ID klade ikan di iNaturalist (Sarcopterygii memakai ordo lungfish/coelacanth agar tetrapoda tidak ikut masuk)
     private const FISH_CLADES = [47178 => 'Actinopterygii', 196614 => 'Chondrichthyes', 49099 => 'Myxini', 49231 => 'Petromyzonti', 85509 => 'Sarcopterygii', 85511 => 'Sarcopterygii'];
 
+    # Ambil foto observasi valid pertama untuk satu spesies
     public function observationPhoto(array $observations, int $taxonId): ?array
     {
         return $this->observationPhotos($observations, $taxonId)[0] ?? null;
     }
 
+    # Ekstrak, validasi host HTTPS, dan petakan seluruh foto observasi berlisensi milik taxonId tertentu
     public function observationPhotos(array $observations, int $taxonId): array
     {
         $images = [];
         foreach ($observations as $row) {
+            # Lewati baris observasi yang tidak cocok dengan taxonId atau tidak memiliki array foto
             if (! is_array($row) || ! is_array($row['taxon'] ?? null) || ($row['taxon']['id'] ?? null) !== $taxonId || ! is_array($row['photos'] ?? null)) {
                 continue;
             }
@@ -23,10 +28,12 @@ class InaturalistTaxonMapper
                 if (! is_array($photo)) {
                     continue;
                 }
+                # Pastikan URL foto berasal dari host resmi iNaturalist (static.inaturalist.org / open-data S3)
                 $url = $this->httpsUrl($photo['url'] ?? null);
                 if (! $url || ! preg_match('~^https://(?:static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)/photos/[0-9]+/square\.(jpg|jpeg|png)$~i', $url)) {
                     continue;
                 }
+                # Ubah URL thumbnail square menjadi medium dan isi atribusi fotografer
                 $photo['medium_url'] = preg_replace('~/square\.(jpg|jpeg|png)$~i', '/medium.$1', $url);
                 $user = is_array($row['user'] ?? null) ? $row['user'] : [];
                 $attribution = ($photo['attribution'] ?? null) === 'no rights reserved' ? null : ($photo['attribution'] ?? null);
@@ -40,6 +47,7 @@ class InaturalistTaxonMapper
         return array_values($images);
     }
 
+    # Cek apakah takson adalah spesies aktif yang leluhurnya termasuk salah satu klade ikan (FISH_CLADES)
     public function isFish(array $taxon): bool
     {
         if (($taxon['rank'] ?? null) !== 'species' || ($taxon['is_active'] ?? null) !== true || ! is_int($taxon['id'] ?? null) || $taxon['id'] < 1 || ! is_string($taxon['name'] ?? null) || trim($taxon['name']) === '') {
@@ -55,8 +63,10 @@ class InaturalistTaxonMapper
         return array_intersect(array_keys(self::FISH_CLADES), array_filter($ids, 'is_int')) !== [];
     }
 
+    # Petakan objek takson mentah iNaturalist ke struktur spesies Anufish (nama lokal ID/EN, taksonomi, & foto)
     public function mapSpecies(array $taxon, string $keyword = ''): array
     {
+        # Kumpulkan dan deduplikasi nama umum/daerah yang valid khusus bahasa Indonesia dan Inggris
         $names = [];
         foreach (is_array($taxon['names'] ?? null) ? $taxon['names'] : [] as $row) {
             if (! is_array($row) || ($row['is_valid'] ?? true) === false || ($row['locale'] ?? '') === 'sci' || ($row['lexicon'] ?? '') === 'scientific-names' || ! is_string($row['name'] ?? null)) {
@@ -74,18 +84,23 @@ class InaturalistTaxonMapper
             $identity = mb_strtolower($name).'|'.$language;
             $names[$identity] ??= ['name' => $name, 'language' => $language, 'language_label' => $label];
         }
+
+        # Urutkan nama umum berdasarkan prioritas: cocok persis dengan keyword -> sesuai bahasa aktif -> lainnya
         $names = array_values($names);
         $needle = mb_convert_case($this->normalizeText($keyword), MB_CASE_FOLD, 'UTF-8');
         $preferredLanguages = app()->getLocale() === 'en' ? ['en', 'eng'] : ['id', 'ind'];
         $priority = static fn (array $name) => mb_convert_case($name['name'], MB_CASE_FOLD, 'UTF-8') === $needle ? 0 : (in_array($name['language'], $preferredLanguages, true) ? 1 : 2);
         usort($names, static fn ($a, $b) => $priority($a) <=> $priority($b));
         $primary = $names[0] ?? null;
+
+        # Susun hierarki klasifikasi taksonomi lengkap dari kingdom hingga species
         $taxonomy = array_fill_keys(['kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species'], null);
         foreach (is_array($taxon['ancestors'] ?? null) ? $taxon['ancestors'] : [] as $ancestor) {
             if (is_array($ancestor) && is_string($ancestor['rank'] ?? null) && array_key_exists($ancestor['rank'], $taxonomy) && is_string($ancestor['name'] ?? null)) {
                 $taxonomy[$ancestor['rank']] = $ancestor['name'];
             }
         }
+        # Isi fallback kelas ikan dari FISH_CLADES bila rank `class` tidak tercantum di ancestors
         if ($taxonomy['class'] === null) {
             foreach (self::FISH_CLADES as $id => $class) {
                 if (in_array($id, is_array($taxon['ancestor_ids'] ?? null) ? $taxon['ancestor_ids'] : [], true)) {
@@ -102,6 +117,7 @@ class InaturalistTaxonMapper
             'source_url' => 'https://www.inaturalist.org/taxa/'.$taxon['id'], 'image' => $this->photo($taxon)];
     }
 
+    # Cek apakah nama ilmiah atau salah satu nama lokal spesies mengandung kata kunci pencarian
     public function matchesSearch(array $fish, string $keyword): bool
     {
         $needle = mb_convert_case($this->normalizeText($keyword), MB_CASE_FOLD, 'UTF-8');
@@ -119,19 +135,23 @@ class InaturalistTaxonMapper
         return false;
     }
 
+    # Ambil foto berlisensi utama (pertama) dari data takson
     private function photo(array $taxon): ?array
     {
         return $this->photos($taxon)[0] ?? null;
     }
 
+    # Kumpulkan semua foto takson yang tidak disembunyikan, berlisensi terbuka (CC0/CC-BY/CC-BY-SA), dan berkredit
     public function photos(array $taxon): array
     {
+        # Gabungkan default_photo dan daftar taxon_photos milik takson ini
         $photos = [$taxon['default_photo'] ?? null];
         foreach (is_array($taxon['taxon_photos'] ?? null) ? $taxon['taxon_photos'] : [] as $row) {
             if (is_array($row) && ($row['taxon_id'] ?? null) === $taxon['id']) {
                 $photos[] = $row['photo'] ?? null;
             }
         }
+        # Peta lisensi Creative Commons yang diizinkan untuk ditampilkan di aplikasi
         $licenses = ['cc0' => ['label' => 'CC0 1.0', 'url' => 'https://creativecommons.org/publicdomain/zero/1.0/'], 'cc-by' => ['label' => 'CC BY 4.0', 'url' => 'https://creativecommons.org/licenses/by/4.0/'], 'cc-by-sa' => ['label' => 'CC BY-SA 4.0', 'url' => 'https://creativecommons.org/licenses/by-sa/4.0/']];
         $images = [];
         foreach ($photos as $photo) {
@@ -142,6 +162,7 @@ class InaturalistTaxonMapper
             $license = $licenses[$code] ?? null;
             $url = $this->httpsUrl($photo['medium_url'] ?? null);
             $credit = $this->plainText($photo['attribution_name'] ?? $photo['attribution'] ?? null);
+            # Turunkan URL versi thumbnail (square) dan besar (large) dari URL medium iNaturalist
             if ($license && $url && is_int($photo['id'] ?? null) && $photo['id'] > 0 && $credit !== '') {
                 $thumbnail = preg_match('~^https://(?:static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)/photos/[0-9]+/medium\.(jpg|jpeg|png)$~i', $url)
                     ? preg_replace('~/medium\.(jpg|jpeg|png)$~i', '/square.$1', $url) : $url;
@@ -153,11 +174,13 @@ class InaturalistTaxonMapper
         return array_values($images);
     }
 
+    # Bersihkan tag HTML dan decode entitas HTML menjadi teks polos yang aman
     public function plainText(mixed $text): string
     {
         return is_string($text) ? trim(strip_tags(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) : '';
     }
 
+    # Validasi URL harus memakai protokol HTTPS dan bebas kredensial (user/pass) tertanam
     private function httpsUrl(mixed $url): ?string
     {
         if (! is_string($url) || ! filter_var($url, FILTER_VALIDATE_URL)) {
@@ -168,6 +191,7 @@ class InaturalistTaxonMapper
         return ($parts['scheme'] ?? '') === 'https' && ! isset($parts['user']) && ! isset($parts['pass']) ? $url : null;
     }
 
+    # Normalisasi Unicode (NFKC) dan rapikan spasi berlebih untuk konsistensi perbandingan teks
     public function normalizeText(string $text): string
     {
         if (class_exists(\Normalizer::class)) {

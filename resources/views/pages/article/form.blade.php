@@ -1,5 +1,7 @@
+{{-- # [FRONTEND] Halaman form Buat / Edit Artikel komunitas (terhubung dengan article-form.js) --}}
 @extends('layouts.authenticated')
 
+{{-- # Deteksi mode create vs edit dari rute aktif dan hitung batas maksimal ukuran gambar dari server --}}
 @php
     $isEdit = request()->routeIs('artikel-saya.edit');
     $articleId = $isEdit ? request()->route('artikel') : null;
@@ -43,6 +45,7 @@
             </div>
         </header>
 
+        {{-- # Form multipart POST/PUT dengan field judul, kategori, isi, unggahan gambar + preview, & pesan status --}}
         <form
             class="article-form"
             method="POST"
@@ -157,6 +160,7 @@
                 </div>
             </div>
 
+            {{-- # Banner feedback sukses/error global dan baris tombol batal/simpan artikel --}}
             <div
                 class="article-form-message"
                 data-article-form-message

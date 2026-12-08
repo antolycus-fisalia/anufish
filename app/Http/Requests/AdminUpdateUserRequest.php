@@ -1,5 +1,7 @@
 <?php
 
+# [BACKEND] Form Request validasi pembaruan nama dan email pengguna oleh admin
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -7,11 +9,13 @@ use Illuminate\Validation\Rule;
 
 class AdminUpdateUserRequest extends FormRequest
 {
+    # Hanya pengguna ber-role `admin` yang diizinkan menjalankan request ini
     public function authorize(): bool
     {
         return $this->user()?->role === 'admin';
     }
 
+    # Aturan validasi nama & email unik (kecualikan email milik user target itu sendiri)
     public function rules(): array
     {
         $targetUser = $this->route('user');
@@ -32,6 +36,7 @@ class AdminUpdateUserRequest extends FormRequest
         ];
     }
 
+    # Pesan error validasi terlokalisasi untuk form edit pengguna admin
     public function messages(): array
     {
         return [

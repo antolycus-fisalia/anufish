@@ -1,9 +1,11 @@
+// # [FRONTEND] Pengelolaan panel moderasi artikel admin: submit AJAX approve/reject/delete & penanganan konflik 409
 
 function initializeArticleModeration() {
     const panel = document.querySelector('[data-moderation-panel]');
 
     if (!panel) return;
 
+    // # Ambil seluruh form aksi moderasi, tombol, pesan feedback, tautan pemulihan, dan dialog hapus
     const forms = [...panel.querySelectorAll('[data-moderation-form]')];
     const buttons = forms.map((form) => form.querySelector('button'));
     const feedback = panel.querySelector('[data-moderation-feedback]');
@@ -14,12 +16,14 @@ function initializeArticleModeration() {
 
     let submitting = false;
 
+    // # Tampilkan pesan kesalahan moderasi dengan role="alert" untuk screen reader
     function showError(message) {
         feedback.textContent = message;
         feedback.classList.remove('hidden');
         feedback.setAttribute('role', 'alert');
     }
 
+    // # Kirim aksi moderasi ke backend, tangani 404 (hilang) & 409 (konflik revisi), lalu reload/redirect
     async function submit(form) {
         if (submitting) return;
 
@@ -82,6 +86,7 @@ function initializeArticleModeration() {
         }
     }
 
+    // # Tangkap submit form approve/reject langsung, sedangkan hapus melewati modal konfirmasi terlebih dahulu
     for (const form of forms) {
         form.addEventListener('submit', (event) => {
             event.preventDefault();
@@ -100,6 +105,7 @@ function initializeArticleModeration() {
     });
 }
 
+// # Jalankan inisialisasi panel moderasi segera setelah DOM siap
 if (document.readyState === 'loading') {
     document.addEventListener(
         'DOMContentLoaded',

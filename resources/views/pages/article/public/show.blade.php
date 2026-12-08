@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Halaman baca detail satu artikel publik komunitas beserta gambar dan isi HTML ter-sanitasi --}}
 @extends('layouts.authenticated')
 
 @section('title', $article->judul . ' - Anufish')
@@ -5,6 +6,7 @@
 @section('page-content')
 <div class="mx-auto max-w-4xl space-y-6">
 
+    {{-- # Header artikel: tautan kembali ke daftar, kategori, judul, penulis, dan tanggal terbit --}}
     <header class="space-y-4">
         <a
             href="{{ route('artikel-publik.index', ['page' => $listPage]) }}"
@@ -35,6 +37,7 @@
         </div>
     </header>
 
+    {{-- # Tampilkan gambar unggahan artikel bila path valid di folder artikel-images --}}
     @if (\App\Support\UploadPath::isImage($article->gambar, 'artikel-images'))
         <figure data-image-fallback class="overflow-hidden rounded-2xl border border-anufish-border bg-white">
             <img
@@ -49,6 +52,7 @@
         </figure>
     @endif
 
+    {{-- # Isi utama artikel dirender aman melalui komponen x-article.content --}}
     <article class="min-w-0 rounded-2xl border border-anufish-border bg-white p-4 sm:p-6">
         <div class="article-content break-words text-anufish-navy">
             <x-article.content :html="$article->isi" />

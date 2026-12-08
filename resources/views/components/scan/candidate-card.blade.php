@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen Alpine.js kartu satu kandidat spesies hasil prediksi AI (nama ilmiah, skor, & tombol pilih) --}}
 <article
     class="scan-candidate-card"
     :class="{ 'scan-candidate-card-selected': selectedCandidateIndex === index }"

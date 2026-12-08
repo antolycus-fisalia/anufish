@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen galeri foto spesies ikan: foto utama, navigasi, strip thumbnail, & tombol muat lainnya --}}
 @props(['fish'])
 <section aria-labelledby="gallery-title" class="fish-gallery"
     data-fish-gallery="{{ json_encode(['photos' => $fish['photos'], 'endpoint' => route('fish.photos', ['taxonId' => $fish['taxon_id']]), 'photoLabel' => __('Foto'), 'species' => $fish['scientific_name'], 'loadLabel' => __('Muat foto lainnya'), 'retryLabel' => __('Coba lagi'), 'loadingLabel' => __('Memuat foto...')]) }}">

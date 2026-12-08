@@ -1,4 +1,7 @@
+/* # [FRONTEND] Styling halaman Scan Ikan: panel upload/kamera, preview, kandidat hasil AI, dan panel referensi */
+
 @layer components {
+    /* # Layout utama halaman scan dan grid 2 kolom (kontrol input + area preview) */
     .scan-page {
         @apply space-y-6;
     }
@@ -39,6 +42,7 @@
         @apply rounded-lg border border-anufish-border bg-anufish-pale px-4 py-3 text-sm text-anufish-navy;
     }
 
+    /* # Area preview foto ikan (rasio 4:3), info file, dan pesan error validasi */
     .scan-preview-area {
         @apply min-w-0 space-y-3;
     }
@@ -79,6 +83,7 @@
     .scan-footer .primary-action {
         @apply w-full sm:w-auto;
     }
+    /* # Panel hasil identifikasi AI (state loading/error/unknown & kartu daftar kandidat spesies) */
     .scan-result-panel {
     @apply mt-6 border-t border-anufish-border pt-6;
     }
@@ -145,6 +150,7 @@
         @apply mt-1 text-sm leading-[22px] text-anufish-muted;
     }
 
+    /* # Panel detail referensi iNaturalist (foto spesies, metadata taksonomi, dan tautan sumber) */
     .scan-reference-panel {
         @apply rounded-2xl border border-anufish-border bg-white p-4 sm:p-6;
     }

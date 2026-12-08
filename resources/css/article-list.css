@@ -1,4 +1,7 @@
+/* # [FRONTEND] Styling halaman daftar Artikel Saya: item daftar, badge status moderasi, tombol aksi, & paginasi */
+
 @layer components {
+    /* # Wadah halaman, header, panel, dan daftar item artikel berpemisah */
     .article-list-page {
         @apply space-y-6;
     }
@@ -35,6 +38,7 @@
         @apply mt-1 flex flex-wrap items-center gap-2 text-sm text-anufish-muted;
     }
 
+    /* # Badge status moderasi artikel (menunggu=amber, disetujui=emerald, ditolak=rose) */
     .article-status {
         @apply inline-flex min-h-8 items-center rounded-full px-3 py-1 text-xs font-semibold;
     }
@@ -51,6 +55,7 @@
         @apply bg-rose-50 text-rose-700;
     }
 
+    /* # Baris tombol edit/hapus artikel dan navigasi paginasi bawah */
     .article-list-actions {
         @apply mt-4 flex flex-wrap gap-2;
     }

@@ -1,6 +1,10 @@
+/* # [FRONTEND] Styling modal lightbox penampil foto ikan ukuran penuh (<dialog>) */
+
 @layer components {
+    /* # Tombol pemicu buka lightbox di atas foto galeri */
     .fish-gallery-open { @apply block min-h-11 w-full cursor-zoom-in rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-anufish-teal; }
     .fish-gallery-expand { @apply absolute bottom-3 right-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3 text-sm font-semibold text-anufish-teal; }
+    /* # Dialog modal lightbox, backdrop gelap transparan, header, stage gambar, dan footer navigasi */
     .fish-photo-viewer { @apply m-auto max-w-6xl overflow-auto rounded-2xl border border-anufish-border bg-white p-0 text-anufish-navy; width: calc(100vw - 2rem); height: min(56rem, calc(100dvh - 2rem)); max-height: calc(100dvh - 2rem); }
     .fish-photo-viewer::backdrop { background: color-mix(in srgb, var(--color-anufish-navy) 70%, transparent); }
     .fish-photo-viewer-panel { @apply grid h-full min-h-0 gap-4 p-4 sm:p-6; grid-template-rows: auto minmax(0, 1fr) auto; }

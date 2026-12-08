@@ -1,9 +1,11 @@
+{{-- # [FRONTEND] Halaman Admin Daftar Pengguna dengan form pencarian nama/email dan paginasi --}}
 @extends('layouts.authenticated')
 
 @section('title', __('admin_users.list_title') . ' - Anufish')
 
 @section('page-content')
 <div class="space-y-6">
+    {{-- # Header judul halaman manajemen pengguna --}}
     <header>
         <h1 class="text-3xl font-bold text-anufish-navy">
             {{ __('admin_users.list_title') }}
@@ -13,6 +15,7 @@
         </p>
     </header>
 
+    {{-- # Panel form pencarian GET pengguna berdasarkan nama atau email --}}
     <section class="rounded-2xl border border-anufish-border bg-white p-4 sm:p-6">
         <form method="GET" action="{{ route('admin.users.index') }}"
               class="flex flex-col gap-3 sm:flex-row">
@@ -35,6 +38,7 @@
         </form>
     </section>
 
+    {{-- # Daftar akun pengguna beserta role, status, dan tombol detail (atau pesan kosong) --}}
     <section class="overflow-hidden rounded-2xl border border-anufish-border bg-white">
         @forelse ($users as $user)
             <article class="flex flex-col gap-3 border-b border-anufish-border/50 p-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">

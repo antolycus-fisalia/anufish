@@ -1,3 +1,5 @@
+// # [FRONTEND] Pengelolaan form buat & edit artikel: validasi gambar, preview, muat data edit, dan submit AJAX
+
 export function initArticleForm() {
     const root = document.querySelector('[data-article-form]');
 
@@ -5,6 +7,7 @@ export function initArticleForm() {
         return;
     }
 
+    // # Ambil elemen form, input gambar, preview, panel pesan, dan tombol submit
     const form = root.querySelector('[data-article-form-element]');
     const imageInput = root.querySelector('[data-article-image-input]');
     const clearImage = root.querySelector('[data-article-image-clear]');
@@ -17,6 +20,7 @@ export function initArticleForm() {
     const submitLabel = root.querySelector('[data-submit-label]');
     const submitLoading = root.querySelector('[data-submit-loading]');
 
+    // # Konfigurasi mode (create/edit), batas ukuran gambar runtime, dan state internal form
     const mode = root.dataset.mode;
     const imageLimit = Number(root.dataset.imageMaxBytes);
 
@@ -26,6 +30,7 @@ export function initArticleForm() {
     let storedImage = null;
     let imageError = null;
 
+    // # Helper tampilan banner pesan status sukses/error global form
     function clearMessage() {
         message.hidden = true;
         messageText.textContent = '';
@@ -41,6 +46,7 @@ export function initArticleForm() {
         successLink.hidden = state !== 'success';
     }
 
+    // # Helper tampilkan dan bersihkan pesan error per field lengkap dengan atribut aksesibilitas ARIA
     function clearFieldError(name) {
         const field = form.elements.namedItem(name);
         const error = root.querySelector(`[data-error-for="${name}"]`);
@@ -84,6 +90,7 @@ export function initArticleForm() {
         field.setAttribute('aria-describedby', field === imageInput ? `${errorId} article-image-help` : errorId);
     }
 
+    // # Arahkan fokus ke field error pertama dan kelola status loading tombol submit
     function focusFirstInvalidField() {
         root.querySelector('[aria-invalid="true"]')?.focus();
     }
@@ -95,6 +102,7 @@ export function initArticleForm() {
         submitLoading.hidden = !value;
     }
 
+    // # Bersihkan object URL dan sembunyikan wadah preview gambar
     function clearPreviewUrl() {
         if (previewUrl) {
             URL.revokeObjectURL(previewUrl);
@@ -108,6 +116,7 @@ export function initArticleForm() {
         previewImage.removeAttribute('src');
     }
 
+    // # Validasi ekstensi, ukuran file, dan decode gambar baru (atau tampilkan gambar tersimpan saat edit)
     async function handleImageChange() {
         clearFieldError('gambar');
         hidePreview();
@@ -155,6 +164,7 @@ export function initArticleForm() {
         }
     }
 
+    // # Pasang listener pemilihan gambar dan tombol batal pilih gambar
     imageInput.addEventListener('change', handleImageChange);
     clearImage.addEventListener('click', () => {
         imageInput.value = '';
@@ -162,6 +172,7 @@ export function initArticleForm() {
         imageInput.focus();
     });
 
+    // # Pada mode edit, ambil data artikel yang ada dari backend lalu isi seluruh input form
     async function loadArticle() {
         if (mode !== 'edit') {
             return;
@@ -206,6 +217,7 @@ export function initArticleForm() {
         }
     }
 
+    // # Kirim FormData artikel secara asinkron, tangani error 413/422, dan perbarui UI setelah berhasil
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
 
@@ -278,6 +290,7 @@ export function initArticleForm() {
         }
     });
 
+    // # Muat artikel awal (bila mode edit) dan bersihkan object URL saat halaman ditinggalkan
     loadArticle();
 
     window.addEventListener('beforeunload', clearPreviewUrl);

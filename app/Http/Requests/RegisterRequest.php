@@ -1,5 +1,7 @@
 <?php
 
+# [BACKEND] Form Request validasi pendaftaran akun baru (nama, email unik, dan password min 8 karakter)
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -7,11 +9,13 @@ use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
 {
+    # Endpoint registrasi terbuka bagi pengunjung baru
     public function authorize(): bool
     {
         return true;
     }
 
+    # Validasi nama, keunikan email pada tabel users, dan password minimal 8 karakter dengan konfirmasi
     public function rules(): array
     {
         return [
@@ -36,6 +40,7 @@ class RegisterRequest extends FormRequest
         ];
     }
 
+    # Pesan error validasi ramah pengguna untuk form registrasi
     public function messages(): array
     {
         return [

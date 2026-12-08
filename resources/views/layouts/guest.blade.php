@@ -1,9 +1,11 @@
+{{-- # [FRONTEND] Layout khusus halaman tamu (login & registrasi) dengan panel editorial dan area form --}}
 @extends('layouts.app')
 
 @section('document-class', 'guest-page')
 
 @section('content')
     <main class="guest-shell">
+        {{-- # Panel editorial kiri (tampil di desktop): logo Anufish, tagline, dan foto ilustrasi ikan badut --}}
         <aside class="guest-editorial" aria-label="{{ __('Tentang Anufish') }}">
             <div class="w-fit rounded-lg bg-white p-4">
                 <div class="brand-logo brand-logo-editorial"><img src="{{ asset('images/anufish-logo.png') }}" alt="Anufish"
@@ -22,6 +24,7 @@
                         3.0</a></figcaption>
             </figure>
         </aside>
+        {{-- # Area form kanan yang menyesuaikan skala layar secara otomatis lewat auth-layout.js --}}
         <div class="guest-form-area">
             <div class="guest-form-fit">
                 @yield('page-content')

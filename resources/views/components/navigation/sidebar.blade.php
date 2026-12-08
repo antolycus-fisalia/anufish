@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen sidebar navigasi utama: logo, menu eksplorasi, artikel, menu admin, profil, & logout --}}
 @php($user = auth()->user())
 <div class="flex h-full min-h-0 flex-col bg-white p-4">
     <div class="flex h-24 shrink-0 items-center justify-between">

@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen input kata sandi dengan tombol toggle lihat/sembunyikan (terhubung ke ui.js) --}}
 @props([
     'label',
     'name' => 'password',

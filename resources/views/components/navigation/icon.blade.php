@@ -1,4 +1,6 @@
+{{-- # [FRONTEND] Komponen perpustakaan ikon SVG inline untuk menu navigasi, kartu, dan tombol UI --}}
 @props(['name'])
+{{-- # Peta nama ikon ke data path SVG stroke --}}
 @php
     $paths = [
         'home' => 'm3 10 9-7 9 7v11h-6v-7H9v7H3Z',

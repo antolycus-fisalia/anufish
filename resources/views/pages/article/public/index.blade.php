@@ -1,9 +1,10 @@
-
+{{-- # [FRONTEND] Halaman daftar Artikel Publik komunitas yang sudah disetujui admin --}}
 @extends('layouts.authenticated')
 
 @section('page-content')
 <div class="space-y-6">
 
+    {{-- # Header judul dan deskripsi halaman artikel publik --}}
     <header class="space-y-2">
         <h1 class="text-3xl font-bold text-anufish-navy">
             {{ __('article.public.title') }}
@@ -14,6 +15,7 @@
         </p>
     </header>
 
+    {{-- # Tampilkan panel kosong jika belum ada artikel disetujui, atau grid kartu artikel publik --}}
     @if ($artikel->isEmpty())
         <section class="rounded-2xl border border-anufish-border bg-white px-6 py-12 text-center">
             <h2 class="text-lg font-semibold text-anufish-navy">
@@ -84,6 +86,7 @@
             @endforeach
         </section>
 
+        {{-- # Navigasi paginasi daftar artikel publik bila lebih dari 1 halaman --}}
         @if ($artikel->hasPages())
             <div
                 class="pt-2"

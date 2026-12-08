@@ -1,5 +1,7 @@
 <?php
 
+# [BACKEND] Controller admin untuk melihat daftar pengguna (dengan pencarian) dan detail satu akun user
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -11,8 +13,10 @@ use Illuminate\Support\Facades\Validator;
 
 class AdminUserController extends Controller
 {
+    # Jumlah baris pengguna per halaman paginasi
     private const PER_PAGE = 10;
 
+    # Daftar kolom user non-sensitif yang diizinkan tampil di daftar dan detail admin
     private const USER_FIELDS = [
         'id',
         'name',
@@ -22,8 +26,10 @@ class AdminUserController extends Controller
         'created_at',
     ];
 
+    # Tampilkan daftar pengguna dengan fitur pencarian nama/email dan paginasi (Web & API)
     public function index(Request $request): View|JsonResponse
     {
+        # Validasi parameter query opsional search (maks 100 karakter) dan nomor halaman
         $validated = Validator::make($request->query(), [
             'search' => ['sometimes', 'string', 'max:100'],
             'page' => ['sometimes', 'integer', 'min:1'],
@@ -31,11 +37,10 @@ class AdminUserController extends Controller
 
         $search = trim($validated['search'] ?? '');
 
+        # Ambil daftar pengguna terbaru; escape karakter wildcard LIKE (!, %, _) agar pencarian aman
         $users = User::query()
             ->select(self::USER_FIELDS)
             ->when($search !== '', function ($query) use ($search) {
-                // Escape wildcard LIKE agar % dan _
-                // tidak menjadi pola pencarian.
                 $term = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
 
                 $query->where(function ($query) use ($term) {
@@ -48,6 +53,7 @@ class AdminUserController extends Controller
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
+        # Kembalikan JSON untuk klien API atau render Blade daftar pengguna
         if ($request->expectsJson()) {
             return response()->json($users);
         }
@@ -58,6 +64,7 @@ class AdminUserController extends Controller
         ]);
     }
 
+    # Tampilkan informasi detail satu akun pengguna (Web & API)
     public function show(
         Request $request,
         User $user

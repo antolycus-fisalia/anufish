@@ -1,11 +1,17 @@
+// # [FRONTEND] Komponen Alpine.js fitur Scan Ikan: kamera, upload file, kirim ke backend 9Router, & referensi iNaturalist
+
+// # Daftar format gambar yang diizinkan dan batas ukuran maksimal file (5 MB)
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
+// # Factory state & method komponen Alpine.js `scanUpload`
 export function scanUpload() {
+    // # Referensi internal tab detail yang dibuka sementara dan stream kamera aktif
     let pendingDetailTab = null;
     let cameraStream = null;
 
     return {
+        // # Grup state pemilihan file, preview gambar, dan metadata riwayat scan
         previewUrl: null,
         selectedFileName: '',
         selectedFile: null,
@@ -15,18 +21,23 @@ export function scanUpload() {
         historyUrl: null,
         errorMessage: '',
         processing: false,
+
+        // # Grup state kamera langsung (status, pesan bantuan, error, dan counter generasi anti-race-condition)
         cameraStatus: 'idle',
         cameraNotice: '',
         cameraError: '',
         cameraGeneration: 0,
 
+        // # Counter generasi untuk membatalkan hasil proses async lama bila ada aksi baru
         selectionGeneration: 0,
         uploadGeneration: 0,
 
+        // # Grup state hasil identifikasi kandidat spesies dari AI
         resultStatus: 'idle',
         candidates: [],
         selectedCandidateIndex: null,
 
+        // # Grup state pencocokan referensi spesies ke iNaturalist
         reference: null,
         referenceStatus: 'idle',
         referenceImageFailed: false,
@@ -34,18 +45,23 @@ export function scanUpload() {
         referenceError: '',
         referenceGeneration: 0,
 
+        // # Status pembukaan tab detail ikan dan pesan error hasil scan
         detailTabStatus: 'idle',
         resultError: '',
 
+        // # Minta izin dan buka stream kamera belakang (atau fallback ke kamera native di perangkat sentuh)
         async openCamera() {
+            // # Abaikan klik jika sedang memproses scan atau kamera tidak dalam status idle
             if (this.processing || this.cameraStatus !== 'idle') {
                 return;
             }
 
+            // # Ambil kamus pesan UI dari atribut data-* dan bersihkan error sebelumnya
             const messages = this.$refs.fileInput.closest('[data-scan]').dataset;
             this.cameraError = '';
             this.errorMessage = '';
 
+            // # Jika browser tidak mendukung getUserMedia, gunakan fallback input capture native pada HP/tablet
             if (!navigator.mediaDevices?.getUserMedia) {
                 const input = this.$refs.cameraInput;
                 if (navigator.maxTouchPoints > 0 && input && 'capture' in input) {
@@ -60,15 +76,18 @@ export function scanUpload() {
                 return;
             }
 
+            // # Naikkan generasi kamera dan tampilkan status permintaan izin kamera
             const generation = ++this.cameraGeneration;
             this.cameraStatus = 'requesting';
             this.cameraNotice = messages.cameraPermission;
 
+            // # Buka stream video kamera belakang dan tampilkan ke elemen <video>
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({
                     video: { facingMode: { ideal: 'environment' } },
                     audio: false,
                 });
+                // # Hentikan stream jika user sudah menutup kamera sebelum izin selesai
                 if (generation !== this.cameraGeneration) {
                     stream.getTracks().forEach((track) => track.stop());
                     return;
@@ -84,6 +103,7 @@ export function scanUpload() {
                 this.cameraStatus = 'ready';
                 this.cameraNotice = messages.cameraReady;
             } catch (error) {
+                // # Petakan nama error WebRTC kamera ke pesan yang mudah dipahami pengguna
                 if (generation !== this.cameraGeneration) {
                     return;
                 }
@@ -99,6 +119,7 @@ export function scanUpload() {
             }
         },
 
+        // # Matikan seluruh track kamera aktif, bersihkan elemen <video>, dan reset status kamera
         stopCamera() {
             this.cameraGeneration += 1;
             cameraStream?.getTracks().forEach((track) => track.stop());
@@ -111,6 +132,7 @@ export function scanUpload() {
             this.cameraNotice = '';
         },
 
+        // # Tangkap satu frame dari video kamera ke <canvas>, kompres JPEG (maks 1600px), lalu proses sebagai file
         async capturePhoto() {
             if (this.cameraStatus !== 'ready') {
                 return;
@@ -126,6 +148,7 @@ export function scanUpload() {
             this.cameraError = '';
             const generation = this.cameraGeneration;
             try {
+                // # Gambar ulang frame video ke kanvas terukur lalu konversi ke Blob JPEG kualitas 90%
                 const canvas = document.createElement('canvas');
                 const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
                 canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
@@ -138,6 +161,7 @@ export function scanUpload() {
                 if (!blob) {
                     throw new Error('Camera frame could not be encoded');
                 }
+                // # Bungkus Blob menjadi objek File lalu teruskan ke handler pemilihan file standar
                 const photo = new File([blob], `fish-${Date.now()}.jpg`, { type: 'image/jpeg' });
                 this.stopCamera();
                 this.$refs.fileInput.value = '';
@@ -150,6 +174,7 @@ export function scanUpload() {
             }
         },
 
+        // # Tutup kamera bila aktif lalu buka dialog pemilih file perangkat
         openUpload() {
             this.stopCamera();
             this.cameraError = '';
@@ -159,6 +184,7 @@ export function scanUpload() {
             input.click();
         },
 
+        // # Validasi format, ukuran, serta keutuhan decode gambar sebelum menampilkan preview
         async handleFile(event, capturedFile = null) {
             const input = event.target;
             const file = capturedFile ?? input.files?.[0];
@@ -167,11 +193,12 @@ export function scanUpload() {
             }
             this.stopCamera();
             this.cameraError = '';
-            // Mencegah hasil decode file lama menimpa file terbaru.
+            // # Naikkan generasi pemilihan agar hasil decode file lama tidak menimpa file terbaru
             const generation = ++this.selectionGeneration;
 
             this.resetResult();
 
+            // # Cek kecocokan tipe MIME dan batas ukuran 5 MB
             const root = input.closest('[data-scan]');
             const validationError = this.validateFile(file, root);
 
@@ -183,6 +210,7 @@ export function scanUpload() {
             this.resetSelection();
             this.errorMessage = '';
 
+            // # Uji apakah file benar-benar gambar yang bisa didecode browser sebelum disimpan ke state preview
             const imageUrl = URL.createObjectURL(file);
             const imageIsValid = await this.canDecodeImage(imageUrl);
 
@@ -202,12 +230,14 @@ export function scanUpload() {
                 return;
             }
 
+            // # Simpan URL preview dan metadata file siap kirim
             this.previewUrl = imageUrl;
             this.selectedFileName = file.name;
             this.selectedFile = file;
             this.hasFile = true;
         },
 
+        // # Cek apakah tipe MIME file dan ukurannya memenuhi ketentuan upload
         validateFile(file, root) {
             if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
                 return root?.dataset.errorFormat ?? '';
@@ -220,6 +250,7 @@ export function scanUpload() {
             return null;
         },
 
+        // # Pastikan URL gambar bisa dimuat oleh elemen Image dengan dimensi > 0 piksel
         canDecodeImage(imageUrl) {
             return new Promise((resolve) => {
                 const image = new Image();
@@ -239,6 +270,7 @@ export function scanUpload() {
             });
         },
 
+        // # Tolak file tidak valid: reset state pilihan, kosongkan input, dan tampilkan pesan error
         rejectFile(input, message) {
             this.resetSelection();
 
@@ -246,6 +278,7 @@ export function scanUpload() {
             this.errorMessage = message;
         },
 
+        // # Reset pilihan file aktif beserta operation_id dan object URL preview-nya
         resetSelection() {
             this.operationId = null;
             this.clearPreviewUrl();
@@ -255,10 +288,11 @@ export function scanUpload() {
             this.hasFile = false;
         },
 
+        // # Bersihkan seluruh state hasil identifikasi, kandidat, referensi, dan batalkan request async lama
         resetResult() {
             this.historyId = null;
             this.historyUrl = null;
-            // Membatalkan response upload lama yang masih berjalan.
+            // # Batalkan response upload lama yang mungkin masih berjalan
             this.uploadGeneration += 1;
             this.processing = false;
 
@@ -281,6 +315,7 @@ export function scanUpload() {
             this.resultError = '';
         },
 
+        // # Ubah skor kepercayaan model AI (0..1) menjadi teks persentase bulat (mis. 87%)
         formatConfidence(confidence) {
             if (
                 confidence === null ||
@@ -293,7 +328,9 @@ export function scanUpload() {
             return `${Math.round(Number(confidence) * 100)}%`;
         },
 
+        // # Pilih satu kandidat hasil AI, minta referensi iNaturalist ke backend, dan buka detail bila cocok
         async selectCandidate(index) {
+            // # Validasi indeks kandidat dan cegah request ganda pada kandidat yang sedang dimuat
             if (
                 !Number.isInteger(index) ||
                 index < 0 ||
@@ -309,6 +346,7 @@ export function scanUpload() {
                 return;
             }
 
+            // # Buka tab loading lebih awal dalam event klik user agar tidak diblokir popup blocker browser
             this.prepareDetailTab();
 
             this.selectedCandidateIndex = index;
@@ -319,6 +357,7 @@ export function scanUpload() {
 
             const candidate = this.candidates[index];
 
+            // # Atur state UI ke mode loading sambil membersihkan referensi lama
             this.reference = null;
             this.referenceOptions = [];
             this.referenceError = '';
@@ -328,6 +367,7 @@ export function scanUpload() {
             const root = this.$refs.fileInput.closest('[data-scan]');
 
             try {
+                // # Panggil POST /scan/history/{id}/reference bila tersimpan di riwayat, atau GET /scan/reference
                 const query = new URLSearchParams({
                     scientific_name: candidate.scientific_name,
                 });
@@ -353,11 +393,12 @@ export function scanUpload() {
 
                 const payload = await response.json();
 
-                // Response kandidat lama tidak boleh menimpa kandidat terbaru.
+                // # Abaikan respons lama jika pengguna sudah memilih kandidat lain
                 if (generation !== this.referenceGeneration) {
                     return;
                 }
 
+                // # Tangani status HTTP gagal (429 rate limit, 401 sesi habis, atau error server)
                 if (!response.ok) {
                     const message =
                         response.status === 429
@@ -373,6 +414,7 @@ export function scanUpload() {
                     );
                 }
 
+                // # Pastikan status pencocokan dari backend termasuk nilai yang dikenali
                 if (
                     ![
                         'matched',
@@ -386,6 +428,7 @@ export function scanUpload() {
                     );
                 }
 
+                // # Gabungkan data referensi ke kandidat terpilih lalu arahkan tab ke halaman detail ikan bila matched
                 Object.assign(candidate, payload.data);
 
                 this.applyReference(candidate);
@@ -398,6 +441,7 @@ export function scanUpload() {
                     this.closePendingDetailTab();
                 }
             } catch (error) {
+                // # Tangani error jaringan, parsing JSON, atau error backend dan tutup tab loading sementara
                 if (generation !== this.referenceGeneration) {
                     return;
                 }
@@ -426,6 +470,7 @@ export function scanUpload() {
             }
         },
 
+        // # Terapkan status hasil pencocokan referensi (matched / ambiguous / unavailable) ke state UI
         applyReference(candidate) {
             this.referenceOptions =
                 candidate.reference_options ?? [];
@@ -453,6 +498,7 @@ export function scanUpload() {
                         : 'partial';
         },
 
+        // # Pilih satu opsi referensi spesifik saat hasil pencocokan iNaturalist bersifat ambigu
         selectReference(taxonId) {
             const option = this.referenceOptions.find(
                 (reference) =>
@@ -476,6 +522,7 @@ export function scanUpload() {
             this.openFishDetail(taxonId);
         },
 
+        // # Arahkan tab detail sementara ke halaman ensiklopedia /fish/taxa/{taxonId}
         openFishDetail(taxonId) {
             if (
                 !Number.isSafeInteger(taxonId) ||
@@ -510,6 +557,7 @@ export function scanUpload() {
             }
         },
 
+        // # Buka tab baru ke halaman transisi /scan/detail-loading agar tidak terblokir popup blocker
         prepareDetailTab() {
             this.closePendingDetailTab();
 
@@ -530,6 +578,7 @@ export function scanUpload() {
             }
         },
 
+        // # Tutup tab loading sementara jika pencocokan gagal atau dibatalkan
         closePendingDetailTab() {
             if (
                 pendingDetailTab &&
@@ -541,6 +590,7 @@ export function scanUpload() {
             pendingDetailTab = null;
         },
 
+        // # Reset seluruh sesi scan saat ini dan buka ulang dialog pemilihan foto baru
         chooseAnotherImage() {
             this.stopCamera();
             this.resetSelection();
@@ -557,8 +607,9 @@ export function scanUpload() {
             input.click();
         },
 
+        // # Kirim foto ikan terpilih + operation_id ke endpoint POST /scan/upload lalu tampilkan daftar kandidat AI
         async processImage() {
-            // Mencegah double click.
+            // # Cegah double click saat belum ada file, sedang memproses, atau kamera masih terbuka
             if (!this.hasFile || this.processing || this.cameraStatus !== 'idle') {
                 return;
             }
@@ -572,19 +623,21 @@ export function scanUpload() {
 
             const root = input.closest('[data-scan]');
 
+            // # Ambil token CSRF Laravel dari tag <meta> untuk request POST web
             const csrfToken = document.querySelector(
                 'meta[name="csrf-token"]'
             )?.content;
 
             this.resetResult();
 
-            // Setiap request upload mempunyai generation sendiri.
+            // # Buat ID generasi unik agar response request lama tidak menimpa state terbaru
             const generation = ++this.uploadGeneration;
 
             this.processing = true;
             this.resultStatus = 'loading';
 
             try {
+                // # Siapkan FormData berisi file gambar dan operation_id (UUID idempotency)
                 const formData = new FormData();
 
                 formData.append(
@@ -594,6 +647,7 @@ export function scanUpload() {
                 this.operationId ??= this.createOperationId();
                 formData.append('operation_id', this.operationId);
 
+                // # Kirim foto ke backend Laravel (/scan/upload) untuk dianalisis oleh 9Router Vision AI
                 const response = await fetch(
                     '/scan/upload',
                     {
@@ -614,7 +668,7 @@ export function scanUpload() {
                 const payload =
                     await response.json();
 
-                // Response upload lama tidak boleh mengubah state terbaru.
+                // # Abaikan respons jika ada proses upload baru yang sudah dijalankan
                 if (
                     generation !==
                     this.uploadGeneration
@@ -622,6 +676,7 @@ export function scanUpload() {
                     return;
                 }
 
+                // # Lempar error jika HTTP gagal atau backend menandai success=false
                 if (
                     !response.ok ||
                     payload.success === false
@@ -633,6 +688,7 @@ export function scanUpload() {
                     );
                 }
 
+                // # Pastikan data kandidat berupa array; jika kosong tandai ikan tidak dikenali (unknown)
                 const candidates =
                     payload.data?.candidates;
 
@@ -654,9 +710,10 @@ export function scanUpload() {
                     return;
                 }
 
+                // # Tampilkan daftar kandidat spesies agar pengguna dapat memilih dan membuka detailnya
                 this.resultStatus = 'ambiguous';
             } catch (error) {
-                // Error dari request lama juga harus diabaikan.
+                // # Abaikan error dari request lama; tampilkan pesan kegagalan hanya untuk request aktif
                 if (
                     generation !==
                     this.uploadGeneration
@@ -672,7 +729,7 @@ export function scanUpload() {
                         ? error.message
                         : root?.dataset.errorRequest ?? '';
             } finally {
-                // Request lama tidak boleh mengubah loading request terbaru.
+                // # Matikan indikator loading hanya untuk generasi request yang masih aktif
                 if (
                     generation ===
                     this.uploadGeneration
@@ -682,6 +739,7 @@ export function scanUpload() {
             }
         },
 
+        // # Bebaskan memori object URL preview gambar saat tidak lagi dipakai
         clearPreviewUrl() {
             if (!this.previewUrl) {
                 return;
@@ -694,6 +752,7 @@ export function scanUpload() {
             this.previewUrl = null;
         },
 
+        // # Buat UUID v4 untuk parameter operation_id (mendukung fallback jika crypto.randomUUID tidak tersedia)
         createOperationId() {
             if (typeof crypto.randomUUID === 'function') {
                 return crypto.randomUUID();
@@ -706,11 +765,12 @@ export function scanUpload() {
             return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
         },
 
+        // # Lifecycle cleanup Alpine.js: matikan kamera, tutup tab pending, dan batalkan seluruh proses async
         destroy() {
             this.stopCamera();
             this.closePendingDetailTab();
 
-            // Membuat seluruh proses async yang masih berjalan menjadi stale.
+            // # Naikkan semua generasi agar proses async yang tersisa dianggap kedaluwarsa (stale)
             this.uploadGeneration += 1;
             this.referenceGeneration += 1;
             this.selectionGeneration += 1;

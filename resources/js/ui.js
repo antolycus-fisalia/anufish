@@ -1,3 +1,6 @@
+// # [FRONTEND] Kumpulan utilitas interaksi UI umum: navigasi, password toggle, form loading, profil, dan fallback gambar
+
+// # Ubah visibilitas indikator state form (idle/loading) dan nonaktifkan tombol submit saat memproses
 function setFormState(scope, state) {
     scope.querySelectorAll('[data-form-state]').forEach((element) => {
         element.hidden = element.dataset.formState !== state;
@@ -8,6 +11,7 @@ function setFormState(scope, state) {
     });
 }
 
+// # Sembunyikan gambar kartu yang gagal dimuat dan tampilkan elemen placeholder sebagai pengganti
 export function initImageFallbacks() {
     document.querySelectorAll('[data-fish-card-image], [data-fallback-image]').forEach((image) => {
         const showPlaceholder = () => {
@@ -27,8 +31,10 @@ export function initImageFallbacks() {
     });
 }
 
+// # Inisialisasi skip-to-content aksesibilitas dan drawer dialog navigasi responsif (mobile/desktop)
 export function initNavigation() {
     document.querySelectorAll('[data-navigation-shell]').forEach((shell) => {
+        // # Fokuskan langsung ke #main-content saat tautan aksesibilitas "Lewati ke konten" diklik
         shell
             .querySelector('a[href="#main-content"]')
             .addEventListener('click', (event) => {
@@ -39,6 +45,7 @@ export function initNavigation() {
                     .focus({ preventScroll: true });
             });
 
+        // # Kontrol buka/tutup modal sidebar pada layar kecil
         const dialog = shell.querySelector('[data-navigation-dialog]');
         const opener = shell.querySelector('[data-navigation-open]');
 
@@ -52,6 +59,7 @@ export function initNavigation() {
                 dialog.close();
             });
 
+        // # Tutup drawer saat backdrop diklik atau link navigasi dipilih, lalu kembalikan fokus ke tombol buka
         dialog.addEventListener('click', (event) => {
             if (
                 event.target === dialog ||
@@ -65,6 +73,7 @@ export function initNavigation() {
             opener.focus();
         });
 
+        // # Otomatis tutup drawer mobile jika jendela diperlebar ke ukuran desktop (>= 1024px)
         window.addEventListener('resize', () => {
             if (
                 window.innerWidth >= 1024 &&
@@ -76,6 +85,7 @@ export function initNavigation() {
     });
 }
 
+// # Aktifkan tombol lihat/sembunyikan kata sandi beserta atribut ARIA dan ikon mata
 export function initPasswordFields() {
     document.querySelectorAll('[data-password-field]').forEach((field) => {
         const input = field.querySelector('input');
@@ -104,6 +114,7 @@ export function initPasswordFields() {
     });
 }
 
+// # Tampilkan status loading saat form/tautan pencarian dikirim dan pulihkan state saat tombol Back ditekan (bfcache)
 export function initForms() {
     document.querySelectorAll('[data-submit-form]').forEach((form) => {
         const scope = form.closest('[data-search-scope]') ?? form;
@@ -141,6 +152,7 @@ export function initForms() {
     });
 }
 
+// # Arahkan fokus keyboard otomatis ke input pertama yang gagal validasi server (aria-invalid="true")
 export function initInvalidFieldFocus() {
     const invalidField = document.querySelector(
         '[aria-invalid="true"]:not([disabled])'
@@ -153,6 +165,7 @@ export function initInvalidFieldFocus() {
     invalidField.focus();
 }
 
+// # Kelola preview foto profil instan sebelum diunggah dan fallback inisial bila foto rusak
 export function initProfile() {
     document.querySelectorAll('[data-profile-form]').forEach((form) => {
         let previewUrl;
@@ -162,6 +175,7 @@ export function initProfile() {
         const original = form.querySelector('[data-profile-original]');
         const photo = form.querySelector('[data-profile-photo]');
 
+        // # Sembunyikan foto profil lama bila gagal dimuat agar fallback inisial nama tampil
         if (photo) {
             const showInitials = () => {
                 photo.hidden = true;
@@ -180,11 +194,13 @@ export function initProfile() {
             }
         }
 
+        // # Kembalikan foto lama bila file gambar preview gagal dirender
         preview.addEventListener('error', () => {
             preview.hidden = true;
             original.hidden = false;
         });
 
+        // # Bebaskan object URL preview sebelumnya agar tidak bocor memori
         const clearPreview = () => {
             if (previewUrl) {
                 URL.revokeObjectURL(previewUrl);
@@ -193,6 +209,7 @@ export function initProfile() {
             previewUrl = null;
         };
 
+        // # Tampilkan preview foto profil baru dari input file
         const updatePreview = () => {
             clearPreview();
 
@@ -209,6 +226,7 @@ export function initProfile() {
             }
         };
 
+        // # Pasang event perubahan file serta sinkronisasi lifecycle pageshow/pagehide
         input.addEventListener(
             'change',
             updatePreview

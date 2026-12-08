@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen kartu pembungkus form autentikasi (tombol bahasa, logo mobile, judul, & slot form) --}}
 @props([
     'title',
     'description',

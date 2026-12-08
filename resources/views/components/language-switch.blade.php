@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen form POST pengganti bahasa antarmuka (ID / EN) yang mempertahankan URL halaman aktif --}}
 <form method="POST" action="{{ route('locale.update') }}" class="inline-flex shrink-0 items-center rounded-lg border border-anufish-border bg-white p-1" aria-label="{{ __('Bahasa') }}">
     @csrf
     <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">

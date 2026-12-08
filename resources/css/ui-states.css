@@ -1,4 +1,7 @@
+/* # [FRONTEND] Styling komponen UI State global (loading, success, partial, validation, dan failure) */
+
 @layer components {
+    /* # Wadah dasar kartu status UI dan varian warna per tipe state */
     .ui-state {
         @apply flex gap-4 rounded-2xl border border-anufish-border bg-white p-5;
     }
@@ -26,6 +29,7 @@
         @apply border-rose-200 bg-rose-50;
     }
 
+    /* # Tipografi judul/pesan state, baris tombol aksi, dan animasi spinner loading */
     .ui-state-content {
         @apply min-w-0 flex-1;
     }

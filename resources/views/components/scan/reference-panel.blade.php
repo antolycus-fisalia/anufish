@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen Alpine.js panel detail referensi spesies iNaturalist dari kandidat scan terpilih --}}
 <section
     x-cloak
     x-show="referenceStatus === 'ready' && reference"

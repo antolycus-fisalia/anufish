@@ -1,9 +1,11 @@
+{{-- # [FRONTEND] Halaman Admin Detail Pengguna: metadata akun dan tombol menuju form edit --}}
 @extends('layouts.authenticated')
 
 @section('title', __('admin_users.detail_title') . ' - Anufish')
 
 @section('page-content')
 <div class="space-y-6">
+    {{-- # Tautan kembali ke daftar pengguna dan judul halaman detail --}}
     <header>
         <a href="{{ route('admin.users.index') }}"
            class="inline-flex min-h-11 items-center text-sm font-semibold text-anufish-teal hover:underline focus-visible:outline-2 focus-visible:outline-anufish-teal">
@@ -15,6 +17,7 @@
         </h1>
     </header>
 
+    {{-- # Kartu informasi akun (nama, email, role, status, tanggal bergabung) & tombol Edit Pengguna --}}
     <section class="rounded-2xl border border-anufish-border bg-white p-4 sm:p-6">
         <dl class="grid gap-6 sm:grid-cols-2">
             <div>

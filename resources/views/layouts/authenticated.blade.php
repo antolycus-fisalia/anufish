@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Layout utama pengguna terautentikasi: sidebar desktop, drawer mobile, topbar breadcrumb, & konten --}}
 @extends('layouts.app')
 
 @section('document-class', 'h-dvh overflow-clip')
@@ -8,6 +9,7 @@
         data-navigation-shell
         class="flex h-dvh overflow-hidden bg-gray-50"
     >
+        {{-- # Tautan aksesibilitas keyboard untuk langsung melompat ke konten utama --}}
         <a
             href="#main-content"
             class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3"
@@ -15,10 +17,12 @@
             {{ __('Lewati ke konten') }}
         </a>
 
+        {{-- # Sidebar navigasi tetap pada layar desktop (>= lg) --}}
         <aside class="hidden h-full w-64 shrink-0 border-r border-anufish-border/50 lg:block">
             <x-navigation.sidebar />
         </aside>
 
+        {{-- # Modal drawer navigasi responsif untuk layar mobile/tablet --}}
         <dialog
             data-navigation-dialog
             aria-label="{{ __('Menu navigasi') }}"
@@ -36,6 +40,7 @@
             </x-navigation.sidebar>
         </dialog>
 
+        {{-- # Area utama kanan: header topbar (tombol menu, breadcrumb, nama profil, ganti bahasa) & konten --}}
         <div class="flex min-h-0 min-w-0 flex-1 flex-col">
             <header
                 class="flex h-16 shrink-0 items-center gap-3 border-b border-anufish-border/50 bg-white px-4 sm:px-6 lg:px-8"
@@ -56,6 +61,7 @@
                     </span>
 
 
+                {{-- # Tentukan teks breadcrumb aktif secara dinamis berdasarkan nama rute Laravel saat ini --}}
                 @php
                     $breadcrumb = match (true) {
                         request()->routeIs('admin.users.index') => __('admin_users.list_title'),
@@ -81,6 +87,7 @@
                     {{ $breadcrumb }}
                 </p>
 
+                {{-- # Tautan profil pengguna aktif dan tombol pengganti bahasa (ID/EN) --}}
                 <a
                     href="{{ route('profile.show') }}"
                     class="inline-flex min-h-11 max-w-40 items-center rounded-lg text-sm font-semibold text-anufish-navy hover:text-anufish-teal focus-visible:outline-2 focus-visible:outline-anufish-teal"
@@ -93,6 +100,7 @@
                 <x-language-switch />
             </header>
 
+            {{-- # Area konten utama yang bisa di-scroll untuk merender section `page-content` --}}
             <main
                 id="main-content"
                 tabindex="-1"

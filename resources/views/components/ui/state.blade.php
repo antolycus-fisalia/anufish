@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen UI State standar aksesibel (idle, loading, success, partial, empty, validation, failure) --}}
 @props([
     'state' => 'idle',
     'title',

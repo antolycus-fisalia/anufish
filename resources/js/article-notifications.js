@@ -1,3 +1,5 @@
+// # [FRONTEND] Panel notifikasi status moderasi artikel: muat daftar, badge belum dibaca, dan tandai dibaca
+
 export function initModerationNotifications() {
     const root = document.querySelector('[data-notifications]');
 
@@ -5,6 +7,7 @@ export function initModerationNotifications() {
         return;
     }
 
+    // # Referensi elemen DOM status, template item notifikasi, badge unread, dan tombol aksi
     const loading = root.querySelector('[data-notification-loading]');
     const errorState = root.querySelector('[data-notification-error]');
     const errorMessage = root.querySelector('[data-notification-error-message]');
@@ -18,6 +21,7 @@ export function initModerationNotifications() {
     const reloadButton = root.querySelector('[data-notification-reload]');
     const heading = root.querySelector('[data-notification-heading]');
 
+    // # State lokal daftar notifikasi, jumlah belum dibaca, dan token CSRF
     let busy = false;
     let notifications = [];
     let unreadCount = 0;
@@ -26,6 +30,7 @@ export function initModerationNotifications() {
         .querySelector('meta[name="csrf-token"]')
         ?.getAttribute('content');
 
+    // # Helper sembunyikan semua panel state dan tampilkan error
     function hideStates() {
         loading.hidden = true;
         errorState.hidden = true;
@@ -40,6 +45,7 @@ export function initModerationNotifications() {
         errorState.hidden = false;
     }
 
+    // # Terjemahkan kode aksi (approve/reject/delete) ke label chip dan pola kalimat notifikasi
     function actionLabel(action) {
         switch (action) {
             case 'approve':
@@ -66,6 +72,7 @@ export function initModerationNotifications() {
         }
     }
 
+    // # Format stempel waktu notifikasi sesuai locale pengguna (id-ID atau en-US)
     function formatTime(value) {
         if (!value) {
             return '-';
@@ -88,6 +95,7 @@ export function initModerationNotifications() {
         }).format(date);
     }
 
+    // # Perbarui angka badge belum dibaca dan status disable tombol kontrol saat request berjalan
     function updateBadge() {
         if (!unreadBadge) {
             return;
@@ -106,6 +114,7 @@ export function initModerationNotifications() {
         });
     }
 
+    // # Kloning <template> satu item notifikasi lengkap dengan chip aksi, link artikel, & tombol tandai baca
     function renderNotification(notification) {
         const fragment = template.content.cloneNode(true);
         const item = fragment.querySelector('.notification-item');
@@ -148,6 +157,7 @@ export function initModerationNotifications() {
         return fragment;
     }
 
+    // # Render ulang daftar seluruh item notifikasi dan perbarui badge belum dibaca
     function renderNotifications() {
         items.replaceChildren();
 
@@ -158,6 +168,7 @@ export function initModerationNotifications() {
         updateBadge();
     }
 
+    // # Pembungkus eksekusi request asinkron agar mencegah klik ganda (busy guard) dan menampung error
     async function runRequest(operation, errorLabel) {
         if (busy) {
             return;
@@ -177,6 +188,7 @@ export function initModerationNotifications() {
         }
     }
 
+    // # Helper fetch ke endpoint notifikasi (/artikel-saya/notifikasi) beserta token CSRF untuk POST
     async function request(path = '', method = 'GET') {
         const response = await fetch(`${root.dataset.endpoint}${path}`, {
             method,
@@ -194,6 +206,7 @@ export function initModerationNotifications() {
         return response.json();
     }
 
+    // # Ambil daftar notifikasi terbaru dari server lalu tampilkan state kosong atau siap
     async function fetchNotifications() {
         hideStates();
         loading.hidden = false;
@@ -208,6 +221,7 @@ export function initModerationNotifications() {
         ready.hidden = notifications.length === 0;
     }
 
+    // # Muat daftar notifikasi atau tandai satu notifikasi sebagai sudah dibaca
     function load() {
         return runRequest(fetchNotifications, root.dataset.errorLoad);
     }
@@ -227,6 +241,7 @@ export function initModerationNotifications() {
         }, root.dataset.errorMark);
     }
 
+    // # Pasang event tombol muat ulang, coba lagi, tandai baca semua, lalu muat notifikasi awal
     retryButton.addEventListener('click', load);
     reloadButton.addEventListener('click', load);
     markAllButton.addEventListener('click', () => {

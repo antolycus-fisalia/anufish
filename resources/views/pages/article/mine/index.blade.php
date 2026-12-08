@@ -1,8 +1,10 @@
+{{-- # [FRONTEND] Halaman Artikel Saya: panel notifikasi moderasi dan daftar artikel pengguna via AJAX --}}
 @extends('layouts.authenticated')
 
 @section('title', __('Artikel Saya - Anufish'))
 
 @section('page-content')
+    {{-- # Wadah utama yang dibaca oleh article-list.js (endpoint /artikel & kamus label status) --}}
     <div
         class="article-list-page"
         data-article-list
@@ -33,6 +35,7 @@
             </a>
         </header>
 
+        {{-- # Panel notifikasi status moderasi artikel yang dikelola oleh article-notifications.js --}}
         <section
             class="notification-panel"
             data-notifications
@@ -176,6 +179,7 @@
             </template>
         </section>
 
+        {{-- # Seksi status pemuatan, error, kosong, dan daftar berpaginasi Artikel Saya --}}
         <x-ui.state
             data-article-loading
             state="loading"

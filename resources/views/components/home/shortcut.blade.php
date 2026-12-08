@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen kartu pintasan fitur pada halaman beranda (ikon, judul, deskripsi, & tautan) --}}
 @props(['icon', 'title', 'description', 'href'])
 
 <article class="home-shortcut">

@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen Alpine.js panel hasil identifikasi scan (loading, error, unknown, daftar kandidat, & referensi) --}}
 <section
     x-cloak
     x-show="resultStatus !== 'idle'"

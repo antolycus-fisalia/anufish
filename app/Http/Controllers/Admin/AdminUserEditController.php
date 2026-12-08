@@ -1,5 +1,7 @@
 <?php
 
+# [BACKEND] Controller admin untuk menampilkan form edit dan memperbarui nama/email pengguna beserta audit log
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -15,6 +17,7 @@ use Throwable;
 
 class AdminUserEditController extends Controller
 {
+    # Tampilkan halaman form edit pengguna (Web) atau data nama & email user (JSON)
     public function edit(Request $request, User $user): JsonResponse|View
     {
         if (! $request->expectsJson()) {
@@ -30,10 +33,12 @@ class AdminUserEditController extends Controller
         ]);
     }
 
+    # Simpan perubahan nama/email pengguna dalam transaksi DB dan catat audit log tanpa data sensitif
     public function update(
         AdminUpdateUserRequest $request,
         User $user
     ): JsonResponse|RedirectResponse {
+        # Ambil hanya kolom name & email yang lolos validasi dan catat field mana saja yang berubah
         $data = $request->safe()->only([
             'name',
             'email',
@@ -49,6 +54,7 @@ class AdminUserEditController extends Controller
             $changedFields[] = 'email';
         }
 
+        # Jalankan pembaruan dalam transaksi database
         try {
             DB::transaction(function () use ($user, $data) {
                 $user->fill($data);
@@ -57,8 +63,7 @@ class AdminUserEditController extends Controller
                 }
             });
         } catch (Throwable $e) {
-            // Jangan mencatat nilai input atau SQL yang
-            // berpotensi berisi email pengguna.
+            # Catat kegagalan hanya dengan ID aktor, ID target, dan kelas exception (cegah kebocoran PII/email di log)
             Log::error('admin.user.update_failed', [
                 'actor_id' => $request->user()->id,
                 'target_id' => $user->id,
@@ -74,12 +79,14 @@ class AdminUserEditController extends Controller
             ], 500);
         }
 
+        # Catat jejak audit perubahan field yang dilakukan admin
         Log::info('admin.user.updated', [
             'actor_id' => $request->user()->id,
             'target_id' => $user->id,
             'changed_fields' => $changedFields,
         ]);
 
+        # Redirect kembali ke halaman edit (Web) atau balas JSON sukses (API)
         if (! $request->expectsJson()) {
             return to_route('admin.users.edit', $user)->with('success', __('admin_users.updated'));
         }

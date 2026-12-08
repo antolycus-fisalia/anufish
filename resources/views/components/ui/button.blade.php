@@ -1,3 +1,4 @@
+{{-- # [FRONTEND] Komponen tombol aksi utama reusable dengan kelas dasar `primary-action` --}}
 @props([
     'type' => 'button',
 ])
