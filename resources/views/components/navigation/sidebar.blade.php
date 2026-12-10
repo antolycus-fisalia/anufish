@@ -62,9 +62,15 @@
     <div class="shrink-0 space-y-2 pt-3">
         <a href="{{ route('profile.show') }}" @if (request()->routeIs('profile.*')) aria-current="page" @endif
             class="flex min-h-11 items-center gap-3 rounded-lg border border-anufish-border p-3 hover:bg-anufish-pale focus-visible:outline-2 focus-visible:outline-anufish-teal">
-            <span
-                class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-anufish-teal text-sm font-semibold text-white"
-                aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 2)) }}</span>
+            <span data-image-fallback
+                class="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-anufish-teal text-sm font-semibold text-white"
+                aria-hidden="true">
+                <span data-fallback-placeholder>{{ mb_strtoupper(mb_substr($user->name, 0, 2)) }}</span>
+                @if ($sidebarPhotoUrl = $user->profilePhotoUrl())
+                    <img data-fallback-image data-sidebar-photo src="{{ $sidebarPhotoUrl }}" alt=""
+                        width="40" height="40" class="absolute inset-0 size-full object-cover">
+                @endif
+            </span>
             <span class="min-w-0"><span
                     class="block truncate text-sm font-semibold text-anufish-navy">{{ $user->name }}</span><span
                     class="block text-xs text-anufish-muted">{{ $user->role === 'admin' ? 'Administrator' : __('Pengguna aktif') }}</span></span>

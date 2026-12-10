@@ -32,7 +32,7 @@
             @foreach ($artikel as $item)
                 <article class="min-w-0 overflow-hidden rounded-2xl border border-anufish-border bg-white">
 
-                    @php($hasImage = $item->gambar && str_starts_with($item->gambar, 'artikel-images/'))
+                    @php($hasImage = \App\Support\UploadPath::isImage($item->gambar, 'artikel-images'))
                     <div data-image-fallback class="flex aspect-[16/10] items-center justify-center bg-anufish-pale">
                         @if ($hasImage)
                             <img

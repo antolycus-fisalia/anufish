@@ -35,11 +35,7 @@
         </div>
     </header>
 
-    @if (
-        $article->gambar &&
-        str_starts_with($article->gambar, 'artikel-images/') &&
-        ! str_contains($article->gambar, '..')
-    )
+    @if (\App\Support\UploadPath::isImage($article->gambar, 'artikel-images'))
         <figure data-image-fallback class="overflow-hidden rounded-2xl border border-anufish-border bg-white">
             <img
                 data-fallback-image

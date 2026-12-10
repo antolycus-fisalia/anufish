@@ -40,7 +40,7 @@
     .hero-title { @apply text-4xl font-semibold leading-[44px] lg:text-5xl lg:leading-[56px]; }
     .page-title { @apply text-[32px] font-bold leading-10 text-anufish-navy; }
     .guest-shell { @apply min-h-dvh bg-anufish-pale lg:flex lg:bg-white; }
-    .guest-editorial { @apply hidden shrink-0 flex-col gap-8 bg-anufish-navy p-12 lg:flex lg:w-[39.444%] xl:p-16 max-h-screen; }
+    .guest-editorial { @apply hidden shrink-0 flex-col gap-8 bg-anufish-teal p-12 lg:flex lg:w-[39.444%] xl:p-16 max-h-screen; }
     .guest-form-area { @apply flex min-h-dvh min-w-0 flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:p-12; }
     .brand-logo { @apply relative block w-40 overflow-hidden; aspect-ratio: 100 / 37; }
     .brand-logo img { position: absolute; width: 141.791%; max-width: none; height: auto; left: -20.894%; top: -157.315%; }

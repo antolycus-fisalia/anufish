@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\ScanHistoryResource;
 use App\Models\RiwayatScan;
 use App\Services\ScanReferenceResolver;
+use App\Support\UploadPath;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -20,6 +22,10 @@ class ScanHistoryController extends Controller
     {
         $histories = RiwayatScan::where('user_id', $request->user()->id)->latest()->orderByDesc('id')->paginate(12);
 
+        if ($request->expectsJson()) {
+            return ScanHistoryResource::collection($histories);
+        }
+
         return view('pages.scan.history.index', compact('histories'));
     }
 
@@ -27,12 +33,17 @@ class ScanHistoryController extends Controller
     {
         $this->owned($request, $history);
 
+        if ($request->expectsJson()) {
+            return new ScanHistoryResource($history);
+        }
+
         return view('pages.scan.history.show', compact('history'));
     }
 
     public function image(Request $request, RiwayatScan $history)
     {
         $this->owned($request, $history);
+        abort_unless(UploadPath::isImage($history->image_path, 'scans'), 404);
         abort_unless(Storage::disk('local')->exists($history->image_path), 404);
 
         return Storage::disk('local')->response($history->image_path, null, [
